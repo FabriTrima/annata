@@ -1,0 +1,31 @@
+{
+ "name": "Annata",
+ "short_name": "Annata",
+ "description": "Gioco musicale per feste: ascoltate una canzone e indovinate.",
+ "lang": "it",
+ "id": "/annata/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#ff5b3a",
+ "theme_color": "#ff5b3a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
