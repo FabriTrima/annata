@@ -1900,7 +1900,7 @@ async function prep(){if(!inn()||!owner()||!S.song||S.ph!='pass'&&!want)return;c
   if(!r){if(S.ph=='pass'&&swaps<12){swaps++;S.song=draw();return prep()}SND.st='err';want=false;return redo()}
   swaps=0;AU.src=r.url;SND.st='ok';if(want)sound();else redo()}
 function mind(){if(!owner())return;if(S.ph=='pass'){if(!(S.song&&SND.id==id(S.song)&&SND.st=='err'))prep()}else if(!HEAR.includes(S.ph)&&!['reveal','rev3','revb'].includes(S.ph)&&!AU.paused)hush()}
-const player=()=>!inn()||!owner()||!HEAR.includes(S.ph)||S.ph=='pass'?'':`<div data-live id="lvm"><div class="row mp"><button data-do="mtog">${AU.paused?'▶ Riprendi':'❚❚ Pausa'}</button><button data-do="mre">↺ Da capo</button>${S.ph=='contest'?'':'<button data-do="mskip">Cambia</button>'}</div></div>`;
+const player=()=>!inn()||!owner()||!HEAR.includes(S.ph)||S.ph=='pass'?'':`<div data-live id="lvm"><div class="row mp"><button data-do="mtog">${AU.paused?'▶ Riprendi':'❚❚ Pausa'}</button><button data-do="mre">↺ Da capo</button>${S.ph=='contest'?'':'<button data-do="mskip">Non si sente</button>'}</div></div>`;
 AU.addEventListener('error',()=>{if(AU.src&&inn()&&SND.st!='load'){SND.st='err';redo()}});
 for(const e of ['play','pause'])AU.addEventListener(e,()=>{const b=document.querySelector('[data-do=mtog]');if(b)b.textContent=AU.paused?'▶ Riprendi':'❚❚ Pausa'});
 Object.assign(A,{
