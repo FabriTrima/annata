@@ -1882,7 +1882,7 @@ function choose(s,list){const cut=t=>t.replace(/\(.*?\)|\[.*?\]/g,' ').replace(/
     const eq=ts.some(x=>x==t||x==full),inc=eq||ts.some(x=>x.length>4&&(full.startsWith(x)||(t.length>4&&x.startsWith(t))));if(!inc)continue;
     const v=BADV.test(r.title)&&!BADV.test(s[1]);if(/karaoke|tribute|made famous|in the style|originally performed/i.test(r.title+' '+r.artist.name))continue;
     const sc=(eq?4:2)+(v?0:3)+Math.min(1,(r.rank||0)/1e6);if(sc>bs){bs=sc;best=r}}
-  return best&&{url:best.preview,ver:bs<5}}
+  return best&&{url:best.preview,ver:bs<5,title:best.title}}
 async function find(s){const q=u=>jsonp('https://api.deezer.com/search?limit=15&q='+enc(u)).then(d=>{if(d&&d.error)throw Error('limite');return d.data});
   let r=choose(s,await q(qs(s)));if(!r||r.ver){const b=choose(s,await q(`artist:"${tidy(artists(s)[1]||s[2])}" track:"${qt(s)}"`));if(b&&(!r||!b.ver))r=b}
   return r}

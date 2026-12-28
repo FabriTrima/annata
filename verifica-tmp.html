@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Annata</title>
+<meta name="claude:search" content="Gioco musicale per feste, in italiano, su un solo telefono: si ascolta una canzone su Spotify e si indovina. Tre modalità: Classica con linea del tempo degli anni, Tris con titolo, artista e anno, Bingo con cartelle da riempire. Carte imprevisto, avvio alla cieca o DJ a turno, oltre 1300 brani dal 1970 a oggi. Simile a un quiz musicale a carte. Grafica a dischi in vinile su fondo pomodoro.">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Annata"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ff5b3a" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#3a0d12" media="(prefers-color-scheme:dark)"><meta name="description" content="Gioco musicale per feste: ascoltate una canzone e indovinate."><meta property="og:title" content="Annata"><meta property="og:description" content="Ascoltate una canzone e indovinate anno, titolo e artista."><meta property="og:image" content="https://fabritrima.github.io/annata/icon-512.png"><meta property="og:url" content="https://fabritrima.github.io/annata/">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff5b3a,#3a0d12);--ink:light-dark(#210a0d,#fff1ea);--card:light-dark(#fff,#56181d);--sun:#ffd43b;--dark:#210a0d;--sel:light-dark(#210a0d,#fff1ea);--si:light-dark(#fff,#210a0d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:18px;min-height:100vh;min-height:100dvh}main>*{flex:none}
+h1,h2,.y{font-family:"Dela Gothic One",Outfit,sans-serif;font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere}
+h1{font-size:34px}h2{font-size:21px}p{margin:0}
+button,.btn{font:800 18px/1.2 Outfit,sans-serif;min-height:52px;padding:12px 18px;border:0;border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.go{background:var(--sun);color:var(--dark)}.spot{background:var(--sel);color:var(--si)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+input,select{font:600 17px Outfit,sans-serif;height:50px;width:100%;border:0;border-radius:12px;padding:0 14px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.chips button{flex:0 1 auto;font-size:16px;min-height:44px;padding:8px 14px}
+[aria-pressed=true]{background:var(--sel);color:var(--si)}
+.vinyl{width:100%;height:auto;display:block}.spin{animation:s 4s linear infinite;transform-origin:center;transform-box:fill-box}@keyframes s{to{transform:rotate(360deg)}}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between}.bar button{min-height:44px;font-size:15px;padding:8px 14px}
+.tl{display:grid;gap:7px}
+.c{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:12px;color:var(--dark);line-height:1.2}.c .y{font-size:27px}.c b{display:block;font-weight:800}
+.slot{width:100%;min-height:44px;font-size:16px;font-weight:600;padding:8px;background:transparent;border:2px dashed currentColor}
+.slot.on{background:var(--sel);color:var(--si);border:2px solid var(--sel);font-weight:800;min-height:56px}.slot.ch{background:#ff9ccb;color:var(--dark);border:2px solid #ff9ccb}
+.big{border-radius:20px;padding:26px 20px;color:var(--dark);display:grid;gap:8px}.big .y{font-size:88px;line-height:1}.big b{font-size:25px;line-height:1.15}
+.sec{background:var(--card);border-radius:20px;padding:22px 20px;display:grid;gap:8px}.sec b{font-size:28px;line-height:1.15;overflow-wrap:anywhere}
+details{background:var(--card);border-radius:14px;padding:0 16px}summary{font-weight:800;padding:14px 0;cursor:pointer}details>*:last-child{margin-bottom:16px}
+ol{padding-left:22px;margin:0;display:grid;gap:7px}
+.st{position:sticky;bottom:0;padding:10px 0 14px;background:var(--bg);display:grid;gap:8px}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 16px;align-items:center;font-weight:600}
+.two>*{flex:1 1 40%}
+.bts{display:flex;gap:8px;flex:none}
+.md{display:grid;gap:3px;text-align:start;justify-items:start;justify-content:stretch}.md b{font-size:19px}.md span{font-weight:400;font-size:16px;line-height:1.35}
+.ev{background:#ff9ccb;color:var(--dark);border-radius:16px;padding:16px 18px;display:grid;gap:4px}
+.blind{display:block;border-radius:20px;background:var(--sun);padding:34px 14px 0;overflow:hidden}
+.tm{font-weight:800;font-size:20px;display:flex;align-items:baseline;gap:10px}.tm .y{font-size:64px}
+label{display:grid;gap:5px;font-weight:800}
+.ch3{display:grid;gap:2px;min-height:64px;padding:8px;font-size:15px;background:var(--bg);align-content:center}.ch3[aria-pressed=true]{background:var(--sel)}.ch3 small{font-weight:400;font-size:14px;overflow-wrap:anywhere}
+.bg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.bc{font:600 14px/1.2 Outfit,sans-serif;min-height:88px;padding:8px 5px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;overflow-wrap:break-word}
+.bc.m,.bc.m:disabled{background:var(--sun);color:var(--dark);border-color:var(--sun);opacity:1}.bc.s{background:var(--sel);color:var(--si);border-color:var(--sel)}.ck{font-size:20px;font-weight:800;line-height:1}
+.ft{position:sticky;bottom:0;z-index:2;margin-top:auto;padding:10px 0 max(14px,env(safe-area-inset-bottom));background:var(--bg);display:grid;gap:8px}.ft .go{min-height:60px;font-size:19px}
+.hd{display:flex;align-items:center;gap:14px}.hd h1{font-size:44px;flex:1}.hd .vinyl{width:120px;flex:none}
+.seg button{padding:12px 6px}.lead{font-size:20px}.lead b{font-weight:800}
+.hand{flex:1 0 auto;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px;background:var(--sun);color:var(--dark);border-radius:20px;padding:40px 18px;font-size:21px}.hand h1{font-size:48px}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--dark);font:800 17px/1 Outfit,sans-serif;margin-right:10px;flex:none;vertical-align:middle}
+.pcs{gap:8px}.pcs button{min-height:46px;padding:0;color:var(--dark);border:3px solid transparent}.pcs [aria-pressed=true]{border-color:var(--ink);color:var(--dark)}
+.inv{justify-items:center;text-align:center}.inv .y{font-size:44px;letter-spacing:.08em}.inv button{width:100%}.qr{width:min(210px,60vw);height:auto;border-radius:12px}
+.ppl{display:flex;flex-wrap:wrap;gap:10px 18px;font-weight:600}.ppl span{display:inline-flex;align-items:center}.dim{opacity:.6}
+.ppl2 .row{align-items:center;flex-wrap:nowrap}.ppl2 .row>span{display:flex;align-items:center;font-weight:800;overflow-wrap:anywhere}.ppl2 .row>span{flex-wrap:wrap}.ppl2 small{font-weight:400;flex-basis:100%;margin-left:44px;font-size:14px}.ppl2 button{flex:0 0 auto;min-height:44px;font-size:15px;padding:8px 14px;background:var(--bg)}
+.mp button{min-height:46px;font-size:16px;padding:8px}button.blind{width:100%;border-radius:20px;background:var(--sun)}
+.mya b{font-size:20px}.wt{text-align:center;font-weight:800;padding:14px 0}[data-live]:empty{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"><h1>Annata</h1><p>Carico il gioco…</p></main>
+<script id="songs" type="text/plain">
+#pop
+1974|Waterloo|ABBA|3Dy4REq8O09IlgiwuHQ3sk,3q8mylrgiQb0onOonUSEZd,7FG1OKrix204IBBeWRGCHG
+1975|Mamma Mia|ABBA|2TxCwUlqaOH3TIyJqGgR91,30BdvPizwb4M53bklA2huz
+1976|Dancing Queen|ABBA|0GjEhVFGZW8afUYGChu3Rr,1rMfDvE2C8ne8UZj847rKM,28tYtDhHaUq22Xs5Rhgb6n
+1977|Yes Sir, I Can Boogie|Baccara|2LScqpywMqGcnum6nNaxXX
+1978|Rivers of Babylon|Boney M.|78His8pbKjbDQF7aX5asgv,1t6c3Hwp0WMw4CSLcEkANx
+1979|Gimme! Gimme! Gimme!|ABBA
+1980|The Winner Takes It All|ABBA|3oEkrIfXfSh9zGnE7eBzSV,5LqbOfXFftWCXE9bqKbpvz
+1981|Bette Davis Eyes|Kim Carnes|0kPeymTUiaidv48eRrMISu
+1981|Tainted Love|Soft Cell|0cGG2EouYCEEC3xfa0tDFV,3cUuufrkbprG7tl5yVupE3,4GDmAT5ZZyHdBo32UYDIvM
+1982|Billie Jean|Michael Jackson|7J1uxwnxfQLu4APicE5Rnj,5ChkMS8OtdzJeqyybCc9R5
+1982|Do You Really Want to Hurt Me|Culture Club|1I6q6nwNjNgik1Qe8Oi0Y7,54QC24eg2bBYjkATkdyOp5
+1982|Thriller|Michael Jackson|2LlQb7Uoj1kKyGhlkBf9aC,7azo4rpSUh8nXgtonC6Pkq,3S2R0EVwBSAVMd5UMgKTL0
+1983|Girls Just Want to Have Fun|Cyndi Lauper|4y1LsJpmMti1PfRQV9AWWe,2zjt2hHBbiv5SuxYg8Z7eP,1lqOcxYsDWlmGP6BUFf9nh
+1983|Karma Chameleon|Culture Club|2wSAWEYUHkt92X4SBAPqZE,4NH4xiPQ7TqNGqj6pZV4ki,48O0GrGJWml3DzHhC5sJ7a
+1983|Sweet Dreams (Are Made of This)|Eurythmics|1TfqLAPs4K3s2rJMoCokcS,6zIfdCmmhPCX0cMquBsC37
+1983|Total Eclipse of the Heart|Bonnie Tyler|7wuJGgpTNzbUyn26IOY6rj,1VrfLrBviw9A6JzRoo3t2C,5prTs2HAw2G4idHZyeFp8o
+1984|Careless Whisper|George Michael|2R7858bg0GHuBBxjTyOL7N,4jDmJ51x1o9NZB5Nxxc7gY,4fVdtkBSTaOuecdWKcXmRX
+1984|Forever Young|Alphaville|4S1VYqwfkLit9mKVY3MXoo,3bg2qahpZmsg5wV2EMPXIk,6XHNIbru8xGohLzHNgxQvF
+1984|Last Christmas|Wham!|2FRnf9qhLbvw8fu4IBXx78,06qMRF18gwbOYYbnP2du6i,6wn2nmFn3wDuiMldRiuRuL
+1984|Like a Virgin|Madonna|1ZPlNanZsJSPK5h9YZZFbZ
+1984|Self Control|Laura Branigan|6JNJERZGJwDVgkmbohBw7u,59HaupRGndBCScPGUYOaXG,2s2EA8SVJDiYsxRXKiu06I
+1984|The NeverEnding Story|Limahl|1F43XlPBiwAUUIhrUGzylO
+1984|Wake Me Up Before You Go-Go|Wham!|0ikz6tENMONtK6qGkOrU3c,5qFPs70nZD1fQZOi7u7cIZ,5XsMz0YfEaHZE0MTb1aujs
+1984|What's Love Got to Do with It|Tina Turner|4kOfxxnW1ukZdsNbCKY9br,3ErsOxqe2RmXkR65wkygDz,0ew5ANHq1cfeLU9Vj15pJ1
+1985|Cheri, Cheri Lady|Modern Talking|2aEuA8PSqLa17Y4hKPj5rr,5pHVEIn2RwZQn38qIfB3Rz
+1985|Into the Groove|Madonna|3y2Y3Bc6GDxAWAMIpbW7RU
+1985|Running Up That Hill|Kate Bush|1PtQJZVZIdWIYdARpZRDFO
+1985|Take On Me|a-ha|04aigH9HRGebQZu1JAN6X1,2WfaOiMkCvy7F5fcp2zZ8L,3YMTNzrRktpHDsi6OrmZNO
+1986|Papa Don't Preach|Madonna|6A8OnjnpShshNpcqWtZRjr
+1986|Touch Me (I Want Your Body)|Samantha Fox|13s6dCsNpSZflwVu2uzzPi
+1986|Voyage voyage|Desireless|2d8D7uk3tbAThjRkdfrx9c
+1987|Bad|Michael Jackson|2gSNBigeWMVtY3QBIvPAEc,5lWFrW5T3JtxVCLDb7etPu
+1987|Faith|George Michael|0HEmnAUT8PHznIAAmVXqFJ
+1987|Heaven Is a Place on Earth|Belinda Carlisle|37Q5anxoGWYdRsyeXkkNoI,38OuAEtETQMXayoC18tLKe
+1987|I Wanna Dance with Somebody|Whitney Houston|2tUBqZG2AbRi7Q0BIrVrEj
+1987|Never Gonna Give You Up|Rick Astley|4cOdK2wGLETKBW3PvgPWqT,4PTG3Z6ehGkBFwjybzWkR8,7GhIk7Il098yCjg4BQjzvb
+1987|Smooth Criminal|Michael Jackson|5T7ywazdGIydr6JCW6t02j,2GVYPY8Sv7U7cJkDFu3Ft1
+1989|Like a Prayer|Madonna|2v7ywbUzCgcVohHaKUcacV,1z3ugFmUKoCzGsI6jdY4Ci
+1990|Nothing Compares 2 U|Sinéad O'Connor|5GHY1DFWKz3Prg2V0Iodqo
+1990|Vogue|Madonna|7j5TIXPi0cCbSSqItmbyZy
+1991|Black or White|Michael Jackson|7EsjkelQuoUlJXEw7SeVV4,10L4K7607BSC5aq8lc2leC
+1992|I Will Always Love You|Whitney Houston|4eHbdreAnSOrDDsFfc4Fpm
+1993|What Is Love|Haddaway|2ahnofp2LbBWDXcJbMaSTu
+1994|All I Want for Christmas Is You|Mariah Carey|0bYg9bo50gSsH3LtXe2SQn,2g2N78BH9x4iAzeSvjG7dU
+1995|Back for Good|Take That|6vcdzohhBSbNdsZBh5IRpQ
+1996|Wannabe|Spice Girls|1Je1IMUlBXcx1Fz0WE7oPT
+1997|Angels|Robbie Williams|1M2nd8jNUkkwrc1dgBPTJz
+1997|Barbie Girl|Aqua|2ZCTP54O2dMSbVrdsg60to
+1997|My Heart Will Go On|Céline Dion|6e7N7cQ8MuPtu3FweRQYJz
+1997|Torn|Natalie Imbruglia|1Jaah2tmN9Hv81A87KZ1MU
+1998|...Baby One More Time|Britney Spears|3MjUtNVVq3C8Fn0MP3zhXa
+1998|Believe|Cher|2goLsvvODILDzeeiT4dAoR
+1998|Frozen|Madonna|6lknMmJZALXxx7emwwZWLX
+1999|Genie in a Bottle|Christina Aguilera|11mwFrKvLXCbcVGNxffGyP
+1999|I Want It That Way|Backstreet Boys|47BBI51FKFwOMlIiX6m8ya,6e40mgJiCid5HRAGrbpGA6
+1999|Mambo No. 5 (A Little Bit Of...)|Lou Bega|6x4tKaOzfNJpEJHySoiJcs,3vJG33adGD5Z39Gb6Cnevi,3a94DkjR4idw3bp8yzai59
+2000|Around the World (La La La La La)|ATC
+2000|Bye Bye Bye|*NSYNC|62bOmKYxYg7dhrC6gH9vFn
+2000|Oops!... I Did It Again|Britney Spears|6naxalmIoLFWR0siv8dnQQ
+2000|Rock DJ|Robbie Williams|4pbyDPjFgfPqFTcIMC8xpK
+2001|Can't Get You Out of My Head|Kylie Minogue|7m2g1kKuF7Tre2PzjK3Lnh
+2001|Whenever, Wherever|Shakira|0RJWhctsc1G1Hg3Ov2th7x,2lnzGkdtDj5mtlcOW2yRtG
+2002|All the Things She Said|t.A.T.u.|4bJygwUKrRgq1stlNXcgMg
+2002|Complicated|Avril Lavigne|5xEM5hIgJ1jjgcEBfpkt2F
+2002|Cry Me a River|Justin Timberlake|7Lf7oSEVdzZqTA0kEDSlS5
+2002|Dilemma|Nelly|0ARK753YaiJbpLUk7z5yIM,4nthV2eZAXnt4yiJMocLkG
+2002|Dirrty|Christina Aguilera|59ZTxQo8rBycIXPLUIKvE2
+2002|Feel|Robbie Williams|2Ms33RTRCT6gArrpcrPxmo
+2002|The Ketchup Song (Aserejé)|Las Ketchup|6NG2IIXZfC5Notpz0GIODU
+2003|Crazy in Love|Beyoncé|5IVuqXILoxVWvWEPm82Jxr,0TwBtDAWpkpM3srywFVOV5
+2003|Dragostea Din Tei|O-Zone|52Zr0sinhWTCRrQhRRY4EP
+2003|Toxic|Britney Spears|6I9VzXrHxO9rA9A5euc8Ak
+2004|Somewhere Only We Know|Keane|0ll8uFnc0nANY35E0Lfxvg,1SKPmfSYaPsETbRHaiA18G,0FjwrnkoCQOVu67Urzkq3P
+2005|Bad Day|Daniel Powter|0mUyMawtxj1CJ76kn9gIZK
+2005|Don't Cha|The Pussycat Dolls|1gZ7i4qxXkHZb1r6eioaAP,2I8U4alHqlxAZN8Wpc9jf6,1ADxjfmPntyk0TSIfNjP9i
+2005|Hung Up|Madonna|3850dYVgOFIXJh5U4BFEWH
+2005|Pon de Replay|Rihanna|3Op7R5YNeIVoZUCxXVZW2k
+2005|You're Beautiful|James Blunt|0vg4WnUWvze6pBOJDTq99k,4rvgXKVgz5LajoF9xI96kB,2JEACiM9PXIHN4N5PMAubq
+2006|Back to Black|Amy Winehouse|3FAclTFfvUuQYnEsptbK8w,30FURVTCpbKyykjSEQzGkH,2s4BsyV3KhhrtsdtNfzoqb
+2006|Hips Don't Lie|Shakira|3d0WouFnFmr0K3kjeza3fF,3ZFTkvIE7kyPt6Nu3PEa7V
+2006|Irreplaceable|Beyoncé|6RX5iL93VZ5fKmyvNXvF1r
+2006|Maneater|Nelly Furtado|4wH4dJgrsxONID6KS2tDQM,6IpiaVfJdeoGZInxYGt1X3,7vjlcbRM2OYf3hWijV4edb
+2006|Rehab|Amy Winehouse|3N4DI1vuTSX1tz7fa2NQZw,1L5tZi0izXsi5Kk5OJf4W0
+2006|SexyBack|Justin Timberlake|0O45fw2L5vsWpdsOdXwNAR
+2007|Bleeding Love|Leona Lewis|7wZUrN8oemZfsEd1CGkbXE,6LtPIXlIzPOTF8vTecYjRe
+2007|Grace Kelly|Mika|2SDx0PooHZI1SQKR0y44bs
+2007|Umbrella|Rihanna|2yPoXCs7BSIUrucMdK5PzV,1LjUc77uJfB4YdtcdATHRu,49FYlytm3dAAraYgpoJZux
+2007|Valerie|Mark Ronson|6kopmMZiyLmw7h66uXcXR7
+2008|Halo|Beyoncé|2CvOqDpQIMw69cCzWqr5yr,3ERa3mEeOnrh2Mc47qM6T1,4JehYebiI9JE8sR8MisGVb
+2008|Hot N Cold|Katy Perry|1ulXmqjktxSdrdT1bzc69H
+2008|I Kissed a Girl|Katy Perry|25ZttbpeUKDOm3aghD2oBJ,5kihSsgmpiecsJjjKI80QR,14iN3o8ptQ8cFVZTEmyQRV
+2008|I'm Yours|Jason Mraz|1EzrEOXmMH3G43AXT1y7pA,3S0OXQeoh0w6AY8WQVckRW,03yc0G2OoH1Eeyu7Piy8fK
+2008|Just Dance|Lady Gaga|1dzQoRqT5ucxXVaAhTcT0J,2x7MyWybabEz6Y6wvHuwGE,5Cky3IlmZSiKU9wZWMRpjk
+2008|Poker Face|Lady Gaga|1QV6tiMFM6fSOKOGLMHYYg,5R8dQOPq8haW94K7mgERlO,24tNhacN8vdN8OqkR7LcNm
+2008|Single Ladies (Put a Ring on It)|Beyoncé|5R9a4t5t5O0IsznsrKPVro
+2009|Bad Romance|Lady Gaga|0SiywuOBRcynK0uKGWdCnn,7oBxxv6C5ttINeFHzOVwS4,5YiYJnzsbiAAwIJoYCsa03
+2009|Fireflies|Owl City|3DamFFqW32WihKkTVlwTYQ,6oioIUu0nD9NVElgV8z1l2,1spwauDAwyEaot3ZxKdRYa
+2009|I Gotta Feeling|The Black Eyed Peas|4kLLWz7srcuLKA7Et40PQR,2H1047e0oMSj10dgp7p2VG,75UegXE5joSMwu6vZGRDC3
+2009|TiK ToK|Kesha|0HPD5WQqrq7wPWR7P7Dw1i,5OMwQFBcte0aWFJFqrr5oj
+2010|California Gurls|Katy Perry|6KOEK6SeCEZOQkLj5M1PxH,6tS3XVuOyu10897O3ae7bi
+2010|Firework|Katy Perry|4r6eNCsrZnQWJzzvFh4nlg,4CqnZVnY48DT8Xwv3F3mco,4lCv7b86sLynZbXhfScfm2
+2010|Grenade|Bruno Mars|4lLtanYk6tkMvooU0tWzG8,2tJulUYLDKOg9XrtVkMgcJ
+2010|Just the Way You Are|Bruno Mars|7BqBn9nzAq8spo5e7cZ0dJ,47Slg6LuqLaX0VodpSCvPt,2osJCvi2zzebMQTc7vvcAm
+2010|Only Girl (In the World)|Rihanna|2ENexcMEMsYk0rVJigVD3i,0AH6WMe3OlAlUb5miXt2FQ,3YJlTDtUXu1sGh8lunblkG
+2010|Rolling in the Deep|Adele|4OSBTYWVwsQhGLF9NHvIbR,6IAZHEBUIGJ6NJKxxOBIEr,1eq1wUnLVLg4pdEfx9kajC
+2010|Waka Waka (This Time for Africa)|Shakira
+2011|Born This Way|Lady Gaga|30XU4suKzCeoCK9YFzdufg,6r2BECwMgEoRb5yLfp0Hca,204PLz9hMiXFIJu0wWZr79
+2011|Call Me Maybe|Carly Rae Jepsen|20I6sIOMTCkB6w7ryavxtO,1r4hE9lJO7VkqmajEywNzg,7oW8L63y4SxLkdM4xmVLKK
+2011|Moves Like Jagger|Maroon 5|1r299qCKBLgUS9XJ9m1kEx
+2011|Price Tag|Jessie J|2fTsFCKRFQ5M0igJgabnLA
+2011|Set Fire to the Rain|Adele|3di5hcvxxciiqwMH1jarhY,73CMRj62VK8nUS4ezD2wvi,7j4OmvkjRz0PrjFADlHfQx
+2011|Somebody That I Used to Know|Gotye|4wCmqSrbyCgxEXROQE6vtV,1qDrWA6lyx8cLECdZE7TV7,1qk9ujVgudgU8CyhKOx8ji
+2011|Someone Like You|Adele|3bNv3VuUOKgrf5hu3YcuRo,1zwMYTA5nlNjZxYrvBB2pV,5lkpeJwmQKgY3bX2zChjxX
+2011|Video Games|Lana Del Rey|33HucJaMg7OBQLqmaVx58p,5by7gtiDrxe4n2qQQunL8S
+2011|What Makes You Beautiful|One Direction|4cluDES4hQEUhmXj6TXkSo,3SPDQfj2UfWq6A2NllZnzn
+2012|Diamonds|Rihanna|1z9kQ14XBSN0r2v6fx4IdG,4JQSMg83F8qYwSBt5xOXsQ,6O20JhBJPePEkBdrB5sqRx
+2012|Gangnam Style|PSY|03UrZgTINDqvnUMbbIMhql,2Qk3D872tEmCeSZ9lXIbbe
+2012|Let Her Go|Passenger|2pUpNOgJBIBCcjyQZQ00qU,2jyjhRf6DVbMPU5zxagN2h,6GmUVqe73u5YRfUUynZK6I
+2012|Locked Out of Heaven|Bruno Mars|5g7sDjBhZ4I3gcFIpkrLuI,3w3y8KPTfNeOKPiqUTakBh,5PsMbxhgWpJMsouEfDTX6r
+2012|Skyfall|Adele|6VObnIkLVruX4UVyxWhlqm
+2012|We Are Never Ever Getting Back Together|Taylor Swift|0VwNdo84DaVYLIkbVO86ND
+2013|Happy|Pharrell Williams|60nZcImufyMA1MKQY3dcCH
+2013|Roar|Katy Perry|27tNWlhdAryQY04Gb2ZhUI,6F5c58TMEs1byxUstkzVeM
+2013|Royals|Lorde|2dLLR6qlu5UJ5gk0dKz0h3
+2013|Story of My Life|One Direction|4nVBt6MZDDP6tRVdQTgxJg
+2013|Take Me to Church|Hozier|3dYD57lRAUcMHufyqn9GcI,1CS7Sd1u5tWkstBhpssyjP,70LrxJ5u19umvrXbC19g20
+2013|Wrecking Ball|Miley Cyrus|2vwlzO0Qp8kfEtzTsCXfyE
+2014|All About That Bass|Meghan Trainor|5jE48hhRu8E6zBDPRSkEq7
+2014|Blank Space|Taylor Swift|1u8c2t2Cy7UBoG4ArRcF5g,1p80LdxRV74UKvL8gnD7ky
+2014|Chandelier|Sia|4VrWlk8IQxevMvERoX08iC,2s1sdSqGcKxpPr5lCl7jAV,3D4QFgYa3P9P0gjmv4eX6I
+2014|Shake It Off|Taylor Swift|5xTtaWoae3wi06K5WfVUUH,0cqRj7pUJDkTCEsJkx8snD,5WfhXulggG0c6WoVeMPA8N
+2014|Stay with Me|Sam Smith|5MxWTfmlmRDx6VZHvB9xV8,7IHOIqZUUInxjVkko181PB,5Db9VIdDsN5yu3Eu7CT0i4
+2014|Thinking Out Loud|Ed Sheeran|1Slwb6dOYkBlWal1PGtnNg,34gCuhDGsG4bRPIf9bb02f
+2014|Uptown Funk|Mark Ronson|32OlwWuMpZ6b0aN2RZOeMS,65NgsMieGd6ffCTIYfEo7w
+2015|Hello|Adele|1Yk0cQdMLx5RzzFTYwmuld,1YrZuuVG0vZWvsahkSx5WC,4sPmO7WMQUAf45kwMOtONw
+2015|Love Yourself|Justin Bieber|50kpGaPAhYJ3sGmk6vplg0,3hB5DgAiMAQ4DzYbsMq1IT
+2015|Sorry|Justin Bieber|09CtPGIpYB4BrO8qb1RGsF,7cC4Y0jQZ4eRoRqRQIau1x,69bp2EbF7Q2rqc5N3ylezZ
+2015|Stressed Out|Twenty One Pilots|3CRDbSIZ4r5MsZ0YwxuEkn,5sIxLex6QZ5WgB0lnKblHz
+2016|Can't Stop the Feeling!|Justin Timberlake|6JV2JOEocMgcZxYSZelKcc
+2016|Cheap Thrills|Sia|378iszndTZAR4dH8kwsLC6,27SdWb2rFzO6GWiYDBTD9j,6b3b7lILUJqXcp6w9wNQSm
+2016|Dangerous Woman|Ariana Grande|3nef5W8jTkXrOKgCu4kmq7,2h1IPjP471JJRSShTHRUhi,7l94dyN2hX9c6wWcZQuOGJ
+2016|Say You Won't Let Go|James Arthur|5uCax9HTNlzGybIStD3vDh,1Pw5C4N6Fn5E4mGCxmbbVa
+2016|Treat You Better|Shawn Mendes|3QGsuHI8jO1Rx4JWLUh9jd,3FoGOiDJWs1zKqtAlRQNwa,6XNVTUjEi4HnTvOG0fC74O
+2017|Havana|Camila Cabello|1rfofaqEpACxVEHIZBJe6W,0ofbQMrRDsUaVKq2mGLEAb
+2017|New Rules|Dua Lipa|5fVcK4ibJpRsjvG5aIYTb7,2ekn2ttSfGqwhhate0LSR0,2xJCMIJfcNYDc5iR0sAm2O
+2017|Perfect|Ed Sheeran|0tgVpDi06FyKpA1z0VMD4v,7zhGGe03gWqlrZgE2n8qEf,6tpun5UnFgWHm1zUBF9KOA
+2017|Shape of You|Ed Sheeran|7qiZfU4dY1lWllzX7mPBI3,0FE9t6xYkqWXU2ahLh6D8X
+2017|Sign of the Times|Harry Styles|5Ohxk2dO5COHF1krpoPigN,5ELRkzdzz0HvGpMDlfZHkV
+2017|There's Nothing Holdin' Me Back|Shawn Mendes|7JJmb5XwzOO8jgpou264Ml,2NHF4FRoRRCn6dk1IDhbZN,5MZZQa87BkOniShwQqxBsj
+2018|Shallow|Lady Gaga|2VxeLyX666F8uXCJ0dZF8B,5lK18Pt33xNudq4qYDxIm8,6QfS2wq5sSC1xAJCQsTSlj
+2018|Someone You Loved|Lewis Capaldi|7qEHsqek33rTcFNT9PFqLf,3dCC7aodARJimlvDnlh1mo,2TIlqbIneP0ZY1O0EzYLlc
+2018|thank u, next|Ariana Grande|3e9HZxeyfWwjeyPAMmWSSQ,2rPE9A1vEgShuZxxzR2tZH
+2019|7 rings|Ariana Grande|6ocbgoVGwYJhOv1GgI9NsF,14msK75pk3pA33pzPVNtBF
+2019|Blinding Lights|The Weeknd|0VjIjW4GlUZAMYd2vXMi3b,6h49LElLEJLbKfR6zdcFtf,5Dt9HFzeBVmFtrk3BTiDEn
+2019|Circles|Post Malone|21jGcNKet2qwijlDFuPiPb,51MMC5DogGZAnHil5HQAXg,4VginDwYTP2eaHJzO0QMjG
+2019|Cruel Summer|Taylor Swift|1BxfuPKGuaTgP7aM0Bbdwr
+2019|Dance Monkey|Tones and I|1rgnBhdG2JDFTbYkYRZAku,2XU0oxnq2qxCpomAAuJY8K,5ZULALImTm80tzUbYQYM9d
+2019|Don't Start Now|Dua Lipa|3PfIrDoz19wz7qK7tYeu62,6WrI0LAC5M1Rw2MnX2ZvEg
+2019|Memories|Maroon 5|4cktbXiXOapiLBMprHFErI,2b8fOow8UzyDFAE27YhOZM
+2019|Señorita|Shawn Mendes|6v3KW9xbzN5yKLt9YKDYA2,0TK2YIli7K1leLovkQiNik,3UsWDYhiwRueTSHjXIJt3M
+2019|Watermelon Sugar|Harry Styles|6UelLqGlWMcVH1E5c4H7lY,1e9oZCCiX42nJl0AcqriVo
+2019|bad guy|Billie Eilish|2Fxmhks0bxGSBdJ92vM42m,3yNZ5r3LKfdmjoS3gkhUCT,6DBdYfd4EkR6cUPSqtEwhQ
+2020|Dynamite|BTS|5QDLhrAOJJdNAmCTJ8xMyW,72wqLtMtkrB0qUw6jSqM0Z,1hIuSG6xV4RDgD8bDVKP7N
+2020|Heat Waves|Glass Animals|3USxtqRwSYz57Ewm6wWRMp,02MWAaffLxlfxAUY7c5dvx,6CDzDgIUqeDY5g8ujExx2f
+2020|Levitating|Dua Lipa|5nujrmhLynf4yMoMtj8AQF,39LLxExYz6ewLAcYrzQQyP,463CkQjx2Zk1yXoBuierM9
+2020|Rain on Me|Lady Gaga|7ju97lgwC2rKQ6wwsf9no9,24ySl2hOPGCDcxBxFIqWBu
+2020|cardigan|Taylor Swift|4R2kfaDFhslZEMJqAFNpdd,14MGlCeQzAJj3EeznSGeEC
+2020|positions|Ariana Grande|35mvY5S1H3J2QZyna3TFe0,7igeByaBM0MgGsgXtNxDJ7
+2021|Bad Habits|Ed Sheeran|6ex1Pz3pntgy4NPtxHXN2V,3rmo8F54jFF8OgYsqTxm5d,6PQ88X9TkUIAUIZJHW2upE
+2021|Butter|BTS|6jjYDGxVJsWS0a5wlVF5vS,1mWdTewIgB3gtBM3TOSFhB,1hciAV5LrrTkRV0g0StZ6h
+2021|Easy on Me|Adele|0gplL1WMoJ6iYaPgMCL0gX,46IZ0fSY2mpAiktS3KOqds
+2021|Stay|The Kid LAROI|567e29TDzLwZwfDuEpGTwo,5HCyWlXZPP0y6Gqq8TgA20,5PjdY0CKGZdEuoNab3yDmX
+2021|abcdefu|GAYLE|4fouWK6XVHhzl78KzQ1UjL,5RQwXLJCFIG5QLmjga6WU8,1mOzPMglrTCthDrUpN4xu5
+2021|drivers license|Olivia Rodrigo|5wANPM4fQCJwkGd4rN57mH,7lPN2DXiMsVn7XUKtOW1CS
+2021|good 4 u|Olivia Rodrigo|4ZtFanR9U6ndgddUvNcjcG,6PERP62TejQjgHu81OHxgM
+2022|Anti-Hero|Taylor Swift|0V3wPSX9ygBnCm8psDIegu
+2022|As It Was|Harry Styles|4Dvkj6JhhA12EX05fT7y2e,4LRPiXqCikLlN15c3yImP7
+2022|Made You Look|Meghan Trainor|0QHEIqNKsMoOY5urbzN48u
+2022|Unholy|Sam Smith|0NZPBYD5qbEWRs3PrGiRkT,3nqQXoyQOWXiESFLlDF1hG
+2023|Dance the Night|Dua Lipa|11C4y2Yz1XbHmaQwO06s9f
+2023|Flowers|Miley Cyrus|7DSAEUvxU8FajXtRloy8M0
+2023|Houdini|Dua Lipa|4OMJGnvZfDvsePyCwRGO7X,6D8y7Bck8h11byRY88Pt2z
+2023|Seven|Jung Kook
+2023|What Was I Made For?|Billie Eilish
+2023|greedy|Tate McRae|3rUGC1vUpkDG9CZFHMur1t,4kfSXPK13aXkLzuz02hCSC
+2023|vampire|Olivia Rodrigo|1kuGVB7EU95pJObxwvfwKS
+2024|APT.|ROSÉ|4wJ5Qq0jBN4ajy7ouZIV1c,5vNRhkKd0yEAg8suGBpjeY,2vDkR3ctidSd17d2CygVzS
+2024|BIRDS OF A FEATHER|Billie Eilish|6dOtVTDdiauQNBQEDOtlAB
+2024|Beautiful Things|Benson Boone|3xkHsmpQCBMytMJNiDf3Ii,6tNQ70jh4OwmPGpYy6R2o9
+2024|Die with a Smile|Lady Gaga|7so0lgd0zP2Sbgs2d7a1SZ,2plbrEY59IikOBgBGLjaoe
+2024|Espresso|Sabrina Carpenter|2HRqTpkrJO5ggZyyK6NPWz,2qSkIjg1o9h3YT9RAgYN75
+2024|Good Luck, Babe!|Chappell Roan|0WbMK4wrZ1wFSty9F7FCgu
+2024|Messy|Lola Young|35ISBknsCeZQtq66xABI9g
+2024|Please Please Please|Sabrina Carpenter|2tHwzyyOLoWSFqYNjeVMzj,5N3hjp1WNayUPZrA8kJmJP,6nrSo5ZWhsai0oeX257rRF
+2024|Texas Hold 'Em|Beyoncé|7AYmToZ5y67fBjq4RLFbuq,0Z7nGFVCLfixWctgePsRk9,7wLShogStyDeZvL0a6daN5
+2024|Too Sweet|Hozier|19XpFsce28aByvCC4g89tJ,5Z0UnEtpLDQyYlWwgi8m9C,76JKIsdKrAfWUMjaA0u7v5
+2024|we can't be friends (wait for your love)|Ariana Grande|51ZQ1vr10ffzbwIjDCwqm4,46kspZSY3aKmwQe7O77fCC
+2025|Abracadabra|Lady Gaga|2LHNTC9QZxsL3nWpt8iaSR,5ZLUm9eab8y3tqQ1OhQSHI
+2025|Azizam|Ed Sheeran|0GRc3eGTg8HBdWLRGYgqIc
+2025|Golden|HUNTR/X|1CPZ5BxNNd0n0nF4Orb9JS
+2025|Man I Need|Olivia Dean|1qbmS6ep2hbBRaEZFpn7BX
+2025|Manchild|Sabrina Carpenter|2BwO5K8Q7EPAJSGze3AAh9,42UBPzRMh5yyz0EDPr6fr1
+2025|Opalite|Taylor Swift|3yWuTOYDztXjZxdE2cIRUa
+2025|Ordinary|Alex Warren|2RkZ5LkEzeHGRsmDqKwmaJ,6qqrTXSdwiJaq8SO0X2lSe
+2025|The Fate of Ophelia|Taylor Swift|53iuhJlwXhSER5J2IYYv1W
+2026|Aperture|Harry Styles|45Z3m6yazmAi4jZuW0tzW0
+2026|I Just Might|Bruno Mars|6f68Ac5tt5BQOpwr0BV9oN
+2026|SWIM|BTS|68lbSrXDORS51pmyjZv712
+2026|drop dead|Olivia Rodrigo|3fRCAPMMZ8l8P9YKI6OCzD
+#rock
+1970|Black Night|Deep Purple|2c1ccPqUnFYD8W7LY65bKG
+1970|Immigrant Song|Led Zeppelin|78lgmZwycJ3nzsdgmPPGNx,2uuMXKKmdXrY2XxsqTsGp0,6kjlvJLh2DBsSQtqVzFh8I
+1970|Let It Be|The Beatles|7iN1s7xHE4ifF5povM6A48,4qsVPnhbvEooD1bSNqvvh0
+1970|Paranoid|Black Sabbath|1jzDzZWeSDBg5fhNc3tczV,1Y373MqadDRtclJNdnUXVc,1Ly0ssAgeM7YqdHptao8Oe
+1971|Baba O'Riley|The Who|3qiyyUfYe7CRYLucrPmulD,2KmEgiY8fQs0G6WNxtzQKr,5voO100jVn9PK4NUETgM8W
+1971|Imagine|John Lennon|7pKfPomDEeI4TPT6EOYjn9,2xp6qbrEd1TAw98MCdOcsU
+1971|Stairway to Heaven|Led Zeppelin|5CQ30WqJwcep0pYcV4AMNc,0RO9W1xJoUEpq5MEelddFb,51pQ7vY7WXzxskwloaeqyj
+1972|Smoke on the Water|Deep Purple|5MMnwYs0hIxkENRsbkWJ2G,0XHWClSz0v6RIaRSGqJH3X,5SAUIWdZ04OxYfJFDchC7S
+1973|Dream On|Aerosmith|5MxNLUsfh7uzROypsoO5qe,07KHJvlYBeQVqrmifTEqEp,7mN0AL5ZsYMxJOftvVclOi
+1973|Knockin' on Heaven's Door|Bob Dylan|6HSXNV0b4M4cLJ7ljgVVeh
+1973|Money|Pink Floyd|0vFOzaXqZHahrZp6enQwQb,3aoDEt6zSuYQ47gzarlaVo,1SwE3FURO4wYshsLRggtfv
+1974|Sweet Home Alabama|Lynyrd Skynyrd|7e89621JPkKaeDSTQ3avtg,7ho8AmAGyByBomWJPwThKX,2Ok3RB6OuSkV140AgyCuqd
+1975|Bohemian Rhapsody|Queen|7tFiyTwD0nx5a1eklYtX2J,4u7EnebtmKWzUH433cf5Qv,3z8h0TU7ReDPLIbEnYhWZb
+1975|Born to Run|Bruce Springsteen|6hTcuIQa0sxrrByu9wTD7s
+1975|Kashmir|Led Zeppelin|6Vjk8MNXpQpi0F4BefdTyq,2nVHqZbOGkKWzlcy1aMbE7
+1975|Wish You Were Here|Pink Floyd|6mFkJmJqdDVQ1REhVfGgd1,0GqGrPWhmiRX9BU93AYFOW,7aE5WXu5sFeNRh3Z05wwu4
+1976|Blitzkrieg Bop|Ramones|4KcH1ZRV2W1q7Flq0QqC76
+1976|Hotel California|Eagles|40riOy7x9W7GXjyGp4pjAv
+1977|"Heroes"|David Bowie|7Jh1bpe76CNTCgdgAdBw4Z,3EM42kT3ARiZJhXJPoFaZe,5j6ZZwA9BnxZi5Bk0Ng4jB
+1977|Dreams|Fleetwood Mac|53qkszfgztIvkFyF31GfdQ,0ofHAoxe9vBkTCp2UQIavz,5TDZyWDfbQFQJabbPwImVY
+1977|We Will Rock You|Queen|4pbJqGIASGPr0ZpGpnWkDn,54flyrjcdnQdco7300avMJ
+1978|Don't Stop Me Now|Queen|7hQJA50XrCWABAu5v6QZ4i,5T8EDUDqKcs6OSOwEsfqG7
+1978|Roxanne|The Police|3EYOJ48Et32uATr9ZmLnAo,2DfbcpMNUvXHfCTXKPbYsh,0SYRVn2YF7HBscQEmlkpTI
+1978|Sultans of Swing|Dire Straits|37Tmv4NnfQeb0ZgUC4fOJj,6cr6UDpkjEaMQ80OjWqEBQ,3LTMnFa0hhwisyq6ILahyj
+1979|Another Brick in the Wall, Pt. 2|Pink Floyd|4gMgiXfqyzZLMhsksGmbQV,21jBRxUvrWXTwBfGnQwyVy
+1979|Highway to Hell|AC/DC|2zYzyRzz6pRmhPzyfMEC8s
+1979|I Was Made for Lovin' You|KISS|07q0QVgO56EorrSGHC48y3,2ZSCy3P1QzpJySCWA6NRIU,48PBqbMjiYPq3VsY7vG5n4
+1979|London Calling|The Clash|5jzma6gCzYtKB1DbEwFZKH
+1979|Message in a Bottle|The Police|1oYYd2gnWZYrt89EBXdFiO,6YhmCXNLuVzvfc44ZB1uhM,3bN4tg6rnNPy9GCkGhym4T
+1979|My Sharona|The Knack|1HOMkjp0nHMaTnfAkslCQj,1gyYcM9VWjpxOaZyDzXDSm,4qVFyZB1ugfSTGYlu9lUoc
+1980|Another One Bites the Dust|Queen|5vdp5UmvTsnMEMESIF2Ym7,57JVGBtBLCfHw2muk5416J,5HkFTCxSeJ3kGNyQJbT4rJ
+1980|Back in Black|AC/DC|08mG3Y1vljYA6bvDt4Wqkj,2iEGj7kAwH7HAa5epwYwLB
+1980|Love Will Tear Us Apart|Joy Division|34iOH7LY3vme5rQxsVILZ4,2JO3HwMRPeya8bXbtbyPcf,7mULVp0DJrI2Nd6GesLvxn
+1981|Don't Stop Believin'|Journey|5RKQ5NdjSh2QzD4MaunT91,4bHsxqR3GMrXTxEPLuK5ue,77NNZQSqzLNqh2A9JhLRkg
+1981|Start Me Up|The Rolling Stones|7HKez549fwJQDzx3zLjHKC,32kz93hA4ac01juOqcSItF
+1981|Under Pressure|Queen|2fuCquhmrzHpu5xcA1ci9x,2aSFLiDPreOVP6KHiWk4lF,45Zo6ftGzq6wRckCUrMoBJ
+1982|Africa|TOTO|2374M0fQpWi3dLnB54qaLX,28o8m1o9RGtySbmQJtAvym,6QZo2TgclkUMwJgggi8QSQ
+1982|Eye of the Tiger|Survivor|2KH16WveTQWT6KOG9Rg6e2,2HHtWyy5CgaQbC7XSoOb0e,28P5HAF0Kll9Xd9dX4qw7A
+1982|Should I Stay or Should I Go|The Clash|39shmbIHICJ2Wxnk1fPSdz,6SjbzGo7arjfM5cXpXhc5B
+1983|Every Breath You Take|The Police|1JSTJqkT5qHq8MDJnJbRE1,0SNGe4xksgp7CGnY5kMXOJ,1bmX1yGa3aJkvfHgpdxwdo
+1983|Let's Dance|David Bowie|3ix6K4wZY29bCujrSznwFZ,4cVHMHgmWgudD399ZdhQ3L,0F0MA0ns8oXwGw66B2BSXm
+1983|Sunday Bloody Sunday|U2|6C4LXC9UFH1IKiHYOp0BiJ,4nuUssdgKFy2QyYHHNkZQW,5Uf6OfGfz436zAegn1kui6
+1983|The Trooper|Iron Maiden|4OROzZUy6gOWN4UGQVaZMF,6tVs6BS4vqrFsCrHS0Ycsr,2pxAohyJptQWTQ5ZRWYijN
+1984|Born in the U.S.A.|Bruce Springsteen|0dOg1ySSI7NkpAe89Zo0b9
+1984|I Want to Break Free|Queen|7iAqvWLgZzXvH38lA06QZg
+1984|Jump|Van Halen|7N3PAbqfTjSEU1edb2tY8j,5FqYA8KfiwsQvyBI4IamnY,0Z7O8GMQShj9TJrm2yX1R6
+1985|Money for Nothing|Dire Straits|4yqtwO7MQIIXqoiRBPHAgR,4WfGrAJVC3A5xhUTja0gUG,6bOTe8T116DNpwp2H6Hxgh
+1986|Livin' on a Prayer|Bon Jovi|0ee1DiZF94NSqqpG0XHUzH,37ZJ0p5Jm13JPevGcx4SkF,1tsk7uFjknRB3crWOHdfZQ
+1986|Master of Puppets|Metallica|2MuWTIM3b0YEAskbeeFE1i,799XxzSlWNYkuWJxUbuGnF
+1986|The Final Countdown|Europe|3MrRksHupTVEQ7YbA0FsZK,1li0jGGRIaMaNNRBV8JXZ4
+1986|There Is a Light That Never Goes Out|The Smiths|0WQiDwKJclirSYG9v5tayI,3SVXhtxFCNJnA4MkWF7sJp
+1987|Sweet Child O' Mine|Guns N' Roses|7snQQk1zcKl8gZ92AnueZW,7o2CTH4ctstm8TNelqjb51,4MhTFsyqIJnjsOweVcU8ug
+1987|Welcome to the Jungle|Guns N' Roses|0G21yYKMZoHa30cYVi1iA8,0bVtevEgtDIeRjCJbK3Lmv,5NIPsWpDjJTFBoPxCUUeXp
+1987|With or Without You|U2|3yvlcIteooc31cPjyWPTw1,6ADSaE87h8Y3lccZlBJdXH,4kAJawkLZj4Q7N5521ofP6
+1990|Enjoy the Silence|Depeche Mode|0yp3TvJNlG50Q4tAHWNCRm,6WK9dVrRABMkUXFLNlgWFh,0ULPav7qqKTHn7vgi9v42k
+1990|Thunderstruck|AC/DC|57bgtoPSgt236HzfBOd8kj
+1991|Alive|Pearl Jam|1L94M3KIu7QluZe63g64rv,4Qbjmdlv1eZDD1u8SWe1pt
+1991|Enter Sandman|Metallica|3DwQ7AH3xGD9h65ezslm6q,5sICkBXVmaCQk5aISGR3x1,1bdXMstfxFWYSkEFTnJMoN
+1991|Losing My Religion|R.E.M.|31AOj9sFz2gM0O3hMARRBx,7oMO1B9CB4ZPYPLeVe32OY,74EV0g12ihUoOUXMprFpZB
+1991|Nothing Else Matters|Metallica|6QAsrXPnMSXIbV0yEJHlEX,0nLiqZ6A27jJri2VCalIUs,1znPMY3zq78mVuTAmOA9O7
+1991|One|U2|3G69vJMWsX6ZohTykad2AU
+1991|Smells Like Teen Spirit|Nirvana|0gucTLf7trAf37Ua1uAyAu,5ghIJDpPoe3CfHMGu71E6T,4CeeEOM32jQcH3eN9Q2dGj
+1991|Under the Bridge|Red Hot Chili Peppers|3d9DChrdc6BOeFsbrZ3Is0
+1992|Creep|Radiohead|70LcF31zb1H0PyJoS1Sx1r,6b2oQwSGFkzsMtQruIWm2p,3HfB5hBU0dmBt8T0iCmH42
+1992|Friday I'm in Love|The Cure|4QlzkaRHtU8gAdwqjWmO8n,502YAAGo4tiKD8xIqa3M5N,263aNAQCeFSWipk896byo6
+1992|Killing in the Name|Rage Against the Machine|59WN2psjkt1tyaxjspN8fp,3FUS56gKr9mVBmzvlnodlh
+1993|Heart-Shaped Box|Nirvana|11LmqTE2naFULdEP94AUBa,66w5OYw2ja8lnmaA3Ns0PU
+1994|Basket Case|Green Day|6L89mwZXSOwYl76YXfX13s,5jenPxOowZslz2QBv8utFF
+1994|Black Hole Sun|Soundgarden|4xdHI4eFNst0vTZuuKrWjr,2EoOZnxNgtmZaD8uUmz2nD,7KPwpv8wlkkaNRd4LLoQT9
+1994|Self Esteem|The Offspring|1FkoVC85Ds3mFoK0fVqEqP,6EsBn1Md8C5YdbCzvwvZq8
+1994|Zombie|The Cranberries|3gjHnylel3PTRpjS44ocqr,7EZC6E7UjZe63f1jRmkWxt,0ZbM1R59Myxx7VRyXDQkmi
+1995|Don't Look Back in Anger|Oasis|0UvCh63URrLFcPkKt99hHd,12dU3vAh6AFoJkisorfoUl,1xRRPtBWty61XDG7BvMdmL
+1995|Wonderwall|Oasis|7ygpwy2qP3NbrxVkHvUhXY,5qqabIl2vWzo9ApSC317sa,1DadkoAI2gicYJfindPY20
+1997|Bitter Sweet Symphony|The Verve|57iDDD9N9tTWe75x6qhStw,6NXIFaZ5a9rtnhF7GAHF0U,1PYe4YkKMsZ4JdvEZYBE6m
+1997|Du hast|Rammstein|5awDvzxWfd53SSrsRZ8pXO,6uEvFCaOqXyEidoO8BZbyh,3cwDSDzTiWr5H5xMQhQ6Mx
+1997|Everlong|Foo Fighters|5UWwZ5lm5PKu6eKsHAGxOk
+1997|Song 2|Blur|1FTSo4v6BOZH9QxKc3MbVM,28b9AxJDN10waQFdU71ggu,0cHFnnobCebrFG3PlfOkiR
+1998|Iris|Goo Goo Dolls|6Qyc6fS4DsZjB2mRW9DsQs
+1998|Pretty Fly (For a White Guy)|The Offspring|3SFXsFpeGmBTtQvKiwYMDA,5oayPLOM38NrQr8FzKa3os,51T1wGHtx6hXW89UCzw1Rc
+1999|All the Small Things|blink-182|2m1hi0nfMR9vdGC8UcrnwU,5XRNXsQhowtR0AbhaI7kIb,1jJ893m6WM9aztKtzYmNJY
+1999|Californication|Red Hot Chili Peppers|5umTOX1YQ2WXyxO6AI3nEY,48UPSzbZjgc449aqz8bxox,2AEdT2ZKd14kzOouzdNOUj
+1999|Scar Tissue|Red Hot Chili Peppers|32sx78QsGg6pKXn42XvF9L,1G391cbiT3v3Cywg8T7DM1
+2000|Beautiful Day|U2|0gzqZ9d1jIKo9psEIthwXe
+2000|In the End|Linkin Park|60a0Rd6pjrkxjPbaKzXjfq,3tSmXSxaAnU1EPGKa6NytH,6zyrb7dW1IR4Hrc8nXJsln
+2000|It's My Life|Bon Jovi|0v1XpBHnsbkCn7iJ9Ucr1l,1zOaxkbS1kAY1gIi0g8sOm
+2000|Kryptonite|3 Doors Down|6ZOBP3NvffbU4SZcrnt1k6,1SBuYdJK3a3NU55nGomgAe,1aL952bo0KZTPevSl3207C
+2000|Last Resort|Papa Roach|5W8YXBz9MTIDyrpYaCg2Ky,5eek2X5459T1HoYJk2CKXv,4ke10RxaICD8Aigf7YTFrd
+2000|One Step Closer|Linkin Park|3K4HG9evC7dg3N0R9cYqk4,1qIQeMHFw09UjBpgrsrdys,4bYLTrlcqctyHck3fjhMgW
+2000|Yellow|Coldplay|3AJwUDP919kvQ9QcozQPxg,082toijBCG2s1I8PTdvFM8,2ubrTNQou3onHm2WNHcCyT
+2001|Chop Suey!|System of a Down|2DlHlPMa4M17kufBvI2lEN,5V3mdRI2yQxbSsJGDPc5lD
+2001|Clint Eastwood|Gorillaz|7yMiX7n9SBvadzox8T5jzT,1RKUoGiLEbcXN4GY4spQDx,6syz0SJTv8ZNCNxaOnvMtb
+2001|Fat Lip|Sum 41|4KacUpvbA3Mfo05gttTjhN
+2001|How You Remind Me|Nickelback|0gmbgwZ8iqyMPmXefof8Yf
+2001|In Too Deep|Sum 41|1HNE2PX70ztbEl6MLxrpNL
+2001|Last Nite|The Strokes|7kzKAuUzOITUauHAhoMoxA,3SUusuA9jH1v6PVwtYMbdv
+2001|Sonne|Rammstein|3gVhsZtseYtY1fMuyYq06F,4w3R0GZ2rScJMKlgPJzHRq,6VS4C2HnOQPivcjcAAlUMj
+2002|By the Way|Red Hot Chili Peppers|06mxQBvMOlIYn4RF6OOm93,1f2V8U1BiWaC9aJWmpOARe,12cG3BUpk6PzLAzWK0mryO
+2002|Clocks|Coldplay|0BCPKOYdS2jbQ8iyB56Zns
+2002|No One Knows|Queens of the Stone Age|6y20BV5L33R8YXM0YuI38N
+2002|The Scientist|Coldplay|75JFxkI2RXiU7L9VXzMkle,5DMirbBpNmJdTU9rGH2VW4
+2003|Bring Me to Life|Evanescence|0COqiPhxzoWICwFCS4eZcp,4Ql5Q06HoJeQmpIBl9TngL,0Bhf80gwbCronwcRHW8EZF
+2003|Hysteria|Muse|7xyYsOvq5Ec3P4fr6mM9fD
+2003|Mr. Brightside|The Killers|003vvx7Niy0yvhvHt4a68B,52cFhaPuS5oLrmFoJw4J9j,23PvWFdi76vER4p1e2Xroj
+2003|Numb|Linkin Park|2nLtzopw4rPReszdYBJU6h,1y1sChqjzdNWzwdHQADMrR
+2003|Seven Nation Army|The White Stripes|3dPQuX8Gs42Y7b454ybpMR,1jNOi6m3Hn8nLEeHCp5Msr,47wPvRG8FEwbZP22UBgTQr
+2003|Time Is Running Out|Muse|2takcwOaAZWiXQijPHIx7B
+2004|American Idiot|Green Day|6nTiIhLmQ3FWhvrGafw2zj
+2004|Boulevard of Broken Dreams|Green Day|5cbTCQ14BC974Zsx6OlXF8,5GorCbAP4aL0EJ16frG2hd,41pFyxOpS119Pb8JEzhx0w
+2004|Duality|Slipknot|61mWefnWQOLf90gepjOCb3,3CKJz2XmcRBskVxbN3pit2,02ocOpp3OlYjjFvhvBDljE
+2004|Take Me Out|Franz Ferdinand|20I8RduZC2PWMWTDCZuuAN,6ooluO7DiEhI1zmK94nRCM
+2005|B.Y.O.B.|System of a Down|0EYOdF5FCkgOJJla8DI2Md
+2005|Best of You|Foo Fighters|5FZxsHWIvUsmSK1IAvm2pp
+2005|Feel Good Inc.|Gorillaz|0d28khcov6AiegSCpG5TuT
+2005|Fix You|Coldplay|7LVHVU3tWfcxj5aiPFEW4Q
+2005|I Bet You Look Good on the Dancefloor|Arctic Monkeys|3DQVgcqaP3iSMbaKsd57l5,6uV5q0yxaOujbxkwUCUEEf
+2005|I Write Sins Not Tragedies|Panic! At the Disco|29LrDIgsXhcQqlEbtKL7Fz,4q03M26EkNeEquxx8iieyS
+2006|Snow (Hey Oh)|Red Hot Chili Peppers|2aibwv5hGXSgw7Yru8IYTO
+2006|Supermassive Black Hole|Muse|3lPr8ghNDBLc2uZovNyLs9
+2006|Welcome to the Black Parade|My Chemical Romance|5wQnmLuC1W7ATsArWACrgW
+2006|When You Were Young|The Killers|70wYA8oYHoMzhRRkARoMhU,34ldTowcv56E2DqtSaYBjP,3h2pnVxdlwh4NWjRkSiMac
+2007|Misery Business|Paramore|3l9CW99AHtExIRV4hW2N5m,5ODvKnZslnCF8klu7w0Vcg,7MVrLce4MZMiGrm6ehdGSt
+2007|The Pretender|Foo Fighters|7x8dCjCr0x6x2lXKujYD34
+2007|What I've Done|Linkin Park|4kfm1uI9QGaoN9qm6CkAMn,4wfyFIRnxdIN0v4OGtXcX3,1Zeo9glWlcZrqdmTPXoK9o
+2008|Human|The Killers|1sTsuZTdANkiFd7T34H3nb,5mhUPDWQH3s544WCsa0r9w
+2008|Sex on Fire|Kings of Leon|0ntQJM78wzOLVeCUAW7Y45,5A1FmxbYVRZKy4nc16MAue,395C2pn0PdOYPzM4B1jLoO
+2008|Viva la Vida|Coldplay|1mea3bSkSGXuIRvnydlB5b,3Fcfwhm8oRrBvBZ8KGhtea,1SLxVWqXo9zNrrDKRa3m1G
+2009|Uprising|Muse|4VqPOruhp5EdPBeR92t6lQ
+2010|Pumped Up Kicks|Foster the People|7w87IxuO7BDcJ3YUqCyMTT
+2011|Lonely Boy|The Black Keys|5G1sTBGbZT5o4PNRc75RKI
+2011|Paradise|Coldplay|6nek1Nin9q48AVZcWs9e9D,7wBrglFVTNCcW6IhdgBkm1
+2012|Ho Hey|The Lumineers|0W4Kpfp1w2xkY3PrV714B7,1K3LRUEcUz5FMtPYyg0F45
+2012|Radioactive|Imagine Dragons|62yJjFtgkhUrXktIoSjgP2,4G8gkOterJn0Ywt6uhqbhp,1PzoM54jr13a5eUfCycMKc
+2012|Sweater Weather|The Neighbourhood|0cQVqPuHQP4KEwc7ZUQmj6,2QjOHCTQ1Jl3zawyYOpxh6
+2013|Do I Wanna Know?|Arctic Monkeys|5FVd6KXrgO9B3JPmC8OPst,7xmwLmkoWpghkq8jyEhtbx,3rq5w4bQGigXOfdN30ATJt
+2013|I Wanna Be Yours|Arctic Monkeys|5XeFesFbtLpXzIVDNQP22n
+2014|A Sky Full of Stars|Coldplay|0FDzzruyVECATHXKHFs9eJ
+2015|The Less I Know the Better|Tame Impala|6K4t31amVTZDgR3sKmwUJJ,4g3Ax56IslQkI6XVfYKVc5
+2016|Heathens|Twenty One Pilots|6i0V12jOa3mr6uu4WYhUBr
+2017|Believer|Imagine Dragons|0pqnGHJpmpxLKifKRmU6WP,0JsoJERs3b1uSP13eegLPP,7Izh7zLJGw1Nscd62Exxj4
+2017|Thunder|Imagine Dragons|1zB4vmk8tFRmM9UULNzbLB,6YMF5fKgkbYXECM9XiDfnE,5Pl7IrRjL0O3mmclPQlpWh
+2021|Enemy|Imagine Dragons
+2021|I Wanna Be Your Slave|Måneskin|4pt5fDVTg5GhEvEtlz9dKk
+2022|End of Beginning|Djo|3qhlB30KknSejmIvZZLjOD
+2022|THE LONELIEST|Måneskin|1Ame8XTX6QHY0l0ahqUhgv
+2024|The Emptiness Machine|Linkin Park|1EDPVGbyPKJPeGqATwXZvN,2PnlsTsOTLE5jnBnNe2K0A
+2025|Dracula|Tame Impala|5yvVYFDUpbnjcnRBgjwTzM,1NXbNEAcPvY5G1xvfN57aA
+#rap
+1979|Rapper's Delight|The Sugarhill Gang|2XbwFs07dfm2MGQuYmRMZT
+1980|The Breaks|Kurtis Blow
+1982|Planet Rock|Afrika Bambaataa|4FupIlegZgvXUuK79qcoKW
+1982|The Message|Grandmaster Flash|5DuTNKFEjJIySAyJH1yNDU
+1986|Fight for Your Right|Beastie Boys
+1986|It's Tricky|Run-D.M.C.|6jBCehpNMkwFVF3dz4nLIW
+1986|Walk This Way|Run-D.M.C.|6qUEOWqOzu1rLPUPQ1ECpx
+1987|Paid in Full|Eric B. & Rakim|20s3FayrStM8GY0m4dRFsw
+1987|Push It|Salt-N-Pepa
+1988|Express Yourself|N.W.A|52IuMfbQa9aqRPz2oYPAI8,0Qp37xG9JmIpYURi8xJl3E,68YdZEkdaoXQTHRsxzS2Kq
+1988|Straight Outta Compton|N.W.A|6KIKRz9eSTXdNsGUnomdtW,4LujRMTMwAfFKjm45tixHY
+1989|Fight the Power|Public Enemy|1yo16b3u0lptm6Cs7lx4AD
+1989|Me Myself and I|De La Soul|792UwI6utk5DMQUT1KXa5E
+1990|Can I Kick It?|A Tribe Called Quest|3Ti0GdlrotgwsAVBBugv0I,5WD1lEPaIBOoGYADacfFVS
+1990|Ice Ice Baby|Vanilla Ice|3XVozq1aeqsJwpXrEZrDJ9
+1990|Mama Said Knock You Out|LL Cool J|6C7ZgThn6Yan5MTZdAEEFw,6dQJI4hFolhMnZhSHxkuGc,2hSiACXW5Nt0yUxWUsoIpU
+1990|U Can't Touch This|MC Hammer|1B75hgRqe7A4fwee3g3Wmu,5nE8cbCDUX2mA2np9smrSH
+1991|O.P.P.|Naughty by Nature|1k28sDTLOz942qa3wEtMQE
+1991|Summertime|DJ Jazzy Jeff & The Fresh Prince|14H1bTZuAkUFbtQIpTEt1Q
+1992|Baby Got Back|Sir Mix-a-Lot|28yT0sZlkqStSByo1j58J4
+1992|It Was a Good Day|Ice Cube|2qOm7ukLyHUXWyR4ZWLwxA,2MuJbBWAVewREJmB8WdGJ3,4nOGwuxFp5LIFe2Nj476xH
+1992|Jump Around|House of Pain|6JymsaWDHk2Yj4e0yNBIFH,3TZwjdclvWt7iPJUnMpgcs
+1992|Nuthin' but a 'G' Thang|Dr. Dre|4YtoipFgf4k0AfD17ZfD5X,72xXeUmBQDakumKfsTn3io
+1992|They Reminisce Over You (T.R.O.Y.)|Pete Rock & C.L. Smooth|2Mb3zpobD0CvJGWv6NpsPy
+1993|C.R.E.A.M.|Wu-Tang Clan|119c93MHjrDLJTApCVGpvx
+1993|Electric Relaxation|A Tribe Called Quest|0eEXcw3JLVXcRxYrVYMy68,32WDVNZXIAuu7EqncTTKjH,4KEFi1juFd2f77HgFYka4e
+1993|Gin and Juice|Snoop Dogg|0WKYRFtH6KKbaNWjsxqm70,2HczRHTr4YgT9W6tRs4j1m
+1993|Insane in the Brain|Cypress Hill|1oTHteQbmJw15rPxPVXUTv,7ajxd0ULdHFjA2IqBlXlpc,5TE1sg1crzw1skiAyRb5Pm
+1993|Shoop|Salt-N-Pepa
+1993|Who Am I (What's My Name)?|Snoop Dogg|5XhkV07Vou38wnrzwURUOC
+1994|Big Poppa|The Notorious B.I.G.|2g8HN35AnVGIk7B8yMucww,63BcfK6YAzJYeISaTPr6IO,17larILaMHwsprsMFnYI77
+1994|Juicy|The Notorious B.I.G.|5ByAIlEEnxYdvpnezg7HTX,2AP7m2dBb8ULTx4Gc1rdMc,2b7FqlHc3JrzlYtGEkzq22
+1994|N.Y. State of Mind|Nas|0trHOzAhNpGCsGBEu7dOJo,5zwz05jkQVT68CjUpPwFZe
+1994|Regulate|Warren G|4uIKHABS2ixy0AW0Y31rj4,7nYvUtkQMx1v80S2FH2s9J,5EEOjaJyWvfMglmEwf9bG3
+1994|Sabotage|Beastie Boys|0Puj4YlTm6xNzDDADXHMI9
+1994|The World Is Yours|Nas|7G3lxTsMfSx4yarMkfgnTC,5FHXxdJeq1iAE9PjDTEgyd
+1995|1st of tha Month|Bone Thugs-n-Harmony|1dF5Y2dd7Wm4wZKvVjWBpr
+1995|California Love|2Pac|7DCPsy8KEB4mwcvUGqlhzK,5tsho1yIhRDcLGtua06lFb
+1995|Dear Mama|2Pac|6tDxrq4FxEL2q15y37tXT9,2wdHKp5CBgJ8mlO7Cq84Xd,0pIFcfwoeZ8w4eqEUk9mWh
+1995|Gangsta's Paradise|Coolio|1DIXPcTDzTj8ZMHt3PDt8p,3u9fHuAtjMY1RW2mZfO4Cf,7lQWRAjyhTpCWFC0jmclT4
+1995|Shook Ones, Pt. II|Mobb Deep|33ZXjLCpiINn8eQIDYEPTD,7sFRVhCuyyc0CJNHUMucTP
+1996|Ambitionz Az a Ridah|2Pac|5g9lS8deSIxItFBmZRC4vN,3ssX20QT5c3nA9wk78V1LQ
+1996|Hail Mary|2Pac|2zoobJFEB9h15fjYjRd6oP,2ZAQE38hLEzP4uvw91i8BS,3J5SeyQv9mh2eEMxAJ4iNg
+1996|Hit 'Em Up|2Pac|0Z2J91b2iTGLVTZC4fKgxf
+1996|If I Ruled the World (Imagine That)|Nas|5PQmSHzWnlgG4EBuIqjac2
+1996|Ready or Not|Fugees|4LOoPg7TavHtNmCTOfd9XQ
+1997|Gettin' Jiggy wit It|Will Smith|0weAUscowxeqDtpCgtbpgp
+1997|Hypnotize|The Notorious B.I.G.|7KwZNVEaqikRSBSpyhXK2j,6Tsu3OsuMz4KEGKbOYd6A0,7DDvObCeUdqV2CwRZopzK9
+1997|I'll Be Missing You|Puff Daddy|3QHONiXGMGU3z68mQInncF
+1997|Men in Black|Will Smith|2FK7fxjzQEXD7Z32HSF0Hl
+1997|Mo Money Mo Problems|The Notorious B.I.G.|4INDiWSKvqSKDEu7mh8HFz,4h1T8pUzl9VtudWWlVAxxz,2XncSBceg7BwEpbWVI6FLi
+1997|The Rain (Supa Dupa Fly)|Missy Elliott|2WRzpLD8qDRrxMXc63E5WJ
+1997|Triumph|Wu-Tang Clan|3glqlA5qY3bbo8UaUDGPnw
+1998|Changes|2Pac|1ofhfV90EnYhEr7Un2fWiv,00i2HU7TEzzftShjRrDSEF,3Wyc7M8twhxeyaC51BcQYb
+1998|Doo Wop (That Thing)|Lauryn Hill|2Uu8IiLkLY0UXhCHka4Dlr
+1998|Hard Knock Life (Ghetto Anthem)|JAY-Z|5Tl0HJvynZtKdSUMKbFVVX,6CWiDYxP6pZg2WwYuYg4Ol
+1998|Intergalactic|Beastie Boys
+1998|Ruff Ryders' Anthem|DMX|1BKT2I9x4RGKaKqW4up34s,4Zvw81fVFWWSYTDi6Cs8w5,0Uk0IyLPghlYD4M3rniAmA
+1999|Big Pimpin'|JAY-Z
+1999|Forgot About Dre|Dr. Dre|7iXF2W9vKmDoGAhlHdpyIa,0Zh5U48tZNeAzzLTV1CVBE
+1999|My Name Is|Eminem
+1999|Party Up (Up in Here)|DMX
+1999|Still D.R.E.|Dr. Dre|503OTo2dSqe7qk76rgsbep,6ltPEsP4edATzvinHOzvk2
+1999|The Next Episode|Dr. Dre|4LwU4Vp6od3Sb08CsP99GC,2eknDuc5IeulN0hnwEZsjF,20LxTsa6936zOlzTWqoPVt
+2000|B.O.B. (Bombs Over Baghdad)|OutKast|3WibbMr6canxRJXhNtAvLU
+2000|Ms. Jackson|OutKast|0I3q5fE6wg7LIfHGngUTnV
+2000|Stan|Eminem|3UmaczJpikHgJFyBTAJVoz,4QVOTT9CM2ftSLwnYGNDjd
+2000|The Real Slim Shady|Eminem|3yfqSUWxFvZELEM4PmlwIR,1MYlx4dBtiyjn7K8YSyfzT
+2000|The Way I Am|Eminem|47wFMd4PgA5zq5USEGLGpG
+2001|Get Ur Freak On|Missy Elliott|6zsk6uF3MxfIeHPlubKBvR
+2001|Izzo (H.O.V.A.)|JAY-Z
+2002|'Till I Collapse|Eminem|4xkOaSrkexMciUUogZKVTS,6yr8GiTHWvFfi4o6Q5ebdT
+2002|Get Low|Lil Jon & The East Side Boyz|0r2Bul2NuCViraT2zX1l5j
+2002|Hot in Herre|Nelly|04KTF78FFg8sOHC1BADqbY
+2002|Lose Yourself|Eminem|1v7L65Lzy0j0vdpRjJewt1,5Z01UMMf7V1o0MzF86s6WJ
+2002|Without Me|Eminem|7lQ8MOhq6IN2w8EYcFNSUk,5pBvNeOAJ54zgd5lEOmM3b
+2002|Work It|Missy Elliott|3jagJCUbdqhDSPuxP8cAqF
+2002|X Gon' Give It to Ya|DMX|1zzxoZVylsna2BQB65Ppcb,4O9ICXbrUTAVR5kkx6xANJ,2eWLNSTA7RvUBmnTYVvR8s
+2003|99 Problems|JAY-Z|7sLpSWxQazJzDVG6YGzlVs,4HsL5A46wa0O2jQ0ngj3H7
+2003|Hey Ya!|OutKast|2PpruBYCo4H7WOBJ7Q2EwM
+2003|In da Club|50 Cent|4RY96Asd9IefaL3X4LOLZ8,7iL6o9tox1zgHpKUfh9vuC,5Mcvgt2GbxxCp6cz3Kfjey
+2003|Many Men (Wish Death)|50 Cent|5STdMlrBf6pqWiNE7WqxSi
+2003|P.I.M.P.|50 Cent|3G0yz3DZn3lfraledmBCT0,2D1hlMwWWXpkc3CZJ5U351
+2003|Through the Wire|Kanye West|4mmkhcEm1Ljy1U9nwtsxUo
+2003|Where Is the Love?|The Black Eyed Peas|0xmjwnQ3FNE6HuWCt2nHdZ,5rZCbYSbQ98GZk0eBqmEKq,4GsD2QeWDNtpJiZk9xzvfL
+2004|Drop It Like It's Hot|Snoop Dogg|2NBQmPrOEEjA8VbeWOQGxO,0oNzFzjf5eDRnvpGe7u2r2,1AhTJuf8NnyCcXuSiEa1HP
+2004|Jesus Walks|Kanye West|62r62ArmWq38cu6QCVgyTc
+2004|Just Lose It|Eminem
+2004|Still Tippin'|Mike Jones|59rtiYOPgMEDf3yPEfU2la,1jqARIDOovT45LDzxAQ6RA
+2005|Candy Shop|50 Cent|6pEROStfGkIV1sOAeWkUid,0h5m65o5KnMFB4Gq47mbKt
+2005|Gold Digger|Kanye West|5XJJdNPkwmbUwE79gv0NxK
+2005|Hate It or Love It|The Game|2wGSgTmgSF3xjRrHkTc25R,6gQaf0ANLks2uWl2AHhU26,60WcXjimfbhk6T0gj1Eufg
+2005|Hustler's Ambition|50 Cent|3gAvYSeYWyBMqGuLmrZs23
+2005|Ridin'|Chamillionaire|3kZoay4ANo86ehb6s4RwS9
+2005|Touch the Sky|Kanye West
+2006|It's Goin' Down|Yung Joc|05Sgj1Hx03ZXc57gsV1kfX,3Of5Vvox7DstYj6oET5b2h
+2006|Smack That|Akon|2kQuhkFX7uSVepCD3h29g5
+2006|What You Know|T.I.|0CAJdthKDdRjB2h8YOguN6,6A71EmfdTryZxflaVpuXy6
+2007|Ayo Technology|50 Cent|6kfQDanT6Buh4Wu73ghbav,6A6am7JK6SNzIKOGlU53sw
+2007|Crank That (Soulja Boy)|Soulja Boy|66TRwr5uJwPt15mfFkzhbi,46qtEi9qJOXxmY0qel1wpN
+2007|Good Life|Kanye West|1fLdeDTrJWNkwOeFyAVLvF,5c3664v0qorEpBy1nXqtfL
+2007|Low|Flo Rida|0CAfXk7DXMnon4gLudAp7J,5Km2C7bibgeLZM2A2UkNbs
+2007|Stronger|Kanye West|0j2T0R9dR9qdJYsB7ciXhf,6C7RJEIUDqKkJRZVWdkfkH
+2007|Superstar|Lupe Fiasco|7dltD9eEX7X1zk8JJ9BS0e
+2007|The Way I Are|Timbaland|2bLqfJjuC5syrsgDsZfGmn,5J7iGuzi7Nj8SGvt0TAVzK,636vdFAufIda3oSxnafrDI
+2008|A Milli|Lil Wayne|6ScJMrlpiLfZUGtWp4QIVt,4T4MW44Qmowo4qM3KwkVsU
+2008|Heartless|Kanye West|4EWCNWgDS8707fNSZ1oaA5
+2008|Live Your Life|T.I.|16GHcGtW9Io7AuVdNmTjv3,3jlbL2OTD5YmIunYzgQTAN
+2008|Lollipop|Lil Wayne|4P7VFiaZb3xrXoqGwZXC3J,3qcz0cF9gw6D2I6GgBHMcA
+2008|Whatever You Like|T.I.|1IAzD1muglOxOcPbUHs70R
+2009|Best I Ever Had|Drake|1GxHeBvQ9935Dd3cSfsfBa
+2009|Boom Boom Pow|The Black Eyed Peas|3oDFtOhcN08qeDPAK6MEQG
+2009|Empire State of Mind|JAY-Z|2igwFfvr1OAGX9SKDCPBwO,3lPAHV0b53zgRRm9LBgnTY
+2009|Forever|Drake|6HSqyfGnsHYw9MmIpa9zlZ,0Bpkq4z0VfjkO7kUME8gks
+2009|Pursuit of Happiness (Nightmare)|Kid Cudi|4kTLpAbhuEGHAAdDjOIWaa,5ZOLcd8JCxHjrCQDp394IV
+2009|Run This Town|JAY-Z|7LR85XLWw2yXqKBSI5brbG
+2010|Airplanes|B.o.B|6lV2MSQmRIkycDScNtrBXO,1QnvpPFP4Q3FHbDchqWiWy
+2010|All of the Lights|Kanye West|22L7bfCiAkJo5xGSQgmiIO,1XvHiCTd0MDb16S8bQNl74
+2010|Aston Martin Music|Rick Ross|4kqluSwcQs3kqfK82ZrB93
+2010|Black and Yellow|Wiz Khalifa|5A6OHHy73AR5tLxgTc98zz
+2010|Love the Way You Lie|Eminem|15JINEqzVMv3SvJTAXAKED
+2010|Not Afraid|Eminem|7Ie9W94M7OjPoZVV216Xus
+2010|POWER|Kanye West|2gZUPNdnz5Y45eiGxpHGSc
+2010|Runaway|Kanye West|3DK6m7It6Pw857FcQftMds
+2010|Super Bass|Nicki Minaj|3hlksXnvbKogFdPbpO9vel,0iYebKFUSfF72fUu2OW6ZT
+2011|Can't Hold Us|Macklemore & Ryan Lewis|22skzmqfdWrjJylampe0kt,3bidbhpOYeV4knp8AIu8Xn
+2011|Headlines|Drake|6LxSe8YmdPxy095Ux6znaQ
+2011|Marvins Room|Drake|047fCsbO4NdmwCBn8pcUXl
+2011|Ni**as in Paris|JAY-Z & Kanye West|1auxYwYrFRqZP7t3s7w4um,4Li2WHPkuyCdtmokzW2007,2KpCpk6HjXXLb7nnXoXA5O
+2011|Yonkers|Tyler, the Creator|3WQlJpaUUbGtUqAskvGA7c
+2011|Young, Wild & Free|Snoop Dogg & Wiz Khalifa|6YbhspuOar1D9WSSnfe7ds,5HQVUIKwCEXpe7JIHyY734,32hUTqIcsoPsr4wfVwJnf9
+2012|Bitch, Don't Kill My Vibe|Kendrick Lamar|4Pwjz3DfvfQWV0rO2V8jyh
+2012|F**kin' Problems|A$AP Rocky|4XoP1AkbOurU9CeZ2rMEz2
+2012|Mercy|Kanye West
+2012|Swimming Pools (Drank)|Kendrick Lamar|6REbwUNlppTfcnV4d4ZoZi,7bre6yd84LZ6MFoTppmHja
+2012|Thrift Shop|Macklemore & Ryan Lewis|6CjtS2JZH9RkDz5UVInsa9,3AYcyxEACnmE6d96RPubID,4YMqbFcDIFiCBd02PzUBcM
+2012|m.A.A.d city|Kendrick Lamar|439TlnnznSiBbQbgXiBqAd,3qX1dqmDdmMvvfMVfsx4Bh,2cDCojn6uIBM6A5xTAbl3H
+2013|Berzerk|Eminem
+2013|Black Skinhead|Kanye West|722tgOgdIbNe3BEyLnejw4
+2013|Bound 2|Kanye West|3sNVsP50132BTNlImLx70i
+2013|Hold On, We're Going Home|Drake|6jdOi5U5LBzQrc4c1VT983,0FyBloIEdLS3f3SodFiju1
+2013|Rap God|Eminem|6or1bKJiZ06IlK0vFvY75k,6sDQ4uiWw9OdVrCXFLSlZt
+2013|Started from the Bottom|Drake|6OnpdpwV97cpg5dHhtYWXL
+2013|The Monster|Eminem|3aUp8U4MNWctRXlY5MPysv,48RrDBpOSSl1aLVCalGl5C,4WgvTITBJbEfCJHguiE7QS
+2014|Anaconda|Nicki Minaj|5eqiMMbaeUZ32Q7sS00H35,7zycSpvjDcqh6YT1FEl2kY
+2014|CoCo|O.T. Genasis|2JI71GHwq2LN8mtq3iCLYo
+2014|Fancy|Iggy Azalea|3W3KtDwAIg3mAruSpnfG3Q
+2014|Hot N*gga|Bobby Shmurda|19gEmPjfqSZT0ulDRfjl0m
+2014|No Role Modelz|J. Cole|68Dni7IE4VyPkTOH9mRWHr,62vpWI1CHwFy7tMIcSStl8
+2014|Trap Queen|Fetty Wap|2d8JP84HNLKhmd6IYOoupQ,5iNRPN7oYQvdB9AmeSW6d3,3twQx3psUMJKj4wna5d1zU
+2014|i|Kendrick Lamar
+2015|679|Fetty Wap|5NQbUaeTEOGdD6hHcre0dZ,0w3Q3VFdrYzo24QUIGnBNy,33CFCErrSDgJKZiqhv5B7s
+2015|Alright|Kendrick Lamar|3iVcZ5G6tvkXZkZKlMpIUs
+2015|Antidote|Travis Scott|1wHZx0LgzFHyeIZkUydNXq
+2015|Hotline Bling|Drake|0wwPcA6wtMf6HUMpIRdeP7,2FBUoWkIuQXwayw2RNo5l6,1UfBAJfmofTffrae5ls6DA
+2015|Jumpman|Drake & Future|27GmP9AWRs744SzKcpJsTZ,46gjYTEK7W8ZTABcglGP2f
+2015|King Kunta|Kendrick Lamar|0N3W5peJUQtI4eyR6GJT5O,1vffte5WTHIik37ePfJdo4
+2015|Look at Me!|XXXTENTACION|7floNISpH8VF4z4459Qo18,6eYxmK9fdL4hwLnXG2zY3s,1m5HcIPX2T3wSoiHWhgwpA
+2015|Panda|Desiigner|5OOkp4U9P9oL23maHFHL1h,5YEOzOojehCqxGQCcQiyR4,275a9yzwGB6ncAW4SxY7q3
+2015|See You Again|Wiz Khalifa|2JzZzZUQj3Qff7wapcbKjc,62lmjlPu5Vwd3h18FMSz1G,0FtOxBrDP67usYNbqOuy7T
+2015|White Iverson|Post Malone|6eT7xZZlB2mwyzJ2sUKG6w,2N0NifjyXAdMOB4KBGvBJ6
+2016|Bad and Boujee|Migos|4Km5HrUvYTaSUfiSGPJeQR,1FvU97lrWOG2NRxErh6OZz
+2016|Black Beatles|Rae Sremmurd|6fujklziTHa8uoM5OQSfIo,21xJVN5wEbJogczYxfZhqR
+2016|Broccoli|DRAM|7yyRTcZmCiyzzJlNzGC9Ol,0qy5D3OJre7SPJNMOL9I71,4a87wpeqAcOv03pYihEzku
+2016|Caroline|Aminé|5hTpBe8h35rJ67eAWHQsJx
+2016|Congratulations|Post Malone|3a1lNhkSLSkpJE4MSHpDu9
+2016|Fake Love|Drake|6NMNgWgEAzde5M8U3lc6FN,343YBumqHu19cGoGARUTsd
+2016|Father Stretch My Hands Pt. 1|Kanye West|4KW1lqgSr8TKrvBII0Brf8
+2016|No Problem|Chance the Rapper|0v9Wz8o0BT8DU38R4ddjeH
+2016|One Dance|Drake|1zi7xx7UVEFkmKfv06H8x0,5ZKG94fnjiuMH5yrC5S9lS,1xznGGDReH1oQq0xzbwXa3
+2016|goosebumps|Travis Scott|6gBFPUFcJLzWGx4lenP6h2
+2016|iSpy|KYLE|6xbraxG0bSBOuAr5IUXmtM,2EEeOnHehOozLq4aS0n6SL,0WjYgf4qH3B0v0HmW61doL
+2017|1-800-273-8255|Logic|5tz69p7tJuGPeMGwNTxYuV,4Sj8JZ9zZfl8HaOav5yTVq
+2017|Bodak Yellow|Cardi B|6KBYefIoo7KydImq1uUQlL,2771LMNxwf62FTAdpJMQfM
+2017|DNA.|Kendrick Lamar|6HZILIRieu8S0iqY8kIKhj
+2017|Gucci Gang|Lil Pump|43ZyHQITOjhciSUUNPVRHc,5hZctl6Xi8xaJG8LgIZWDy,6foxplXS0YEq8cO374Lty4
+2017|HUMBLE.|Kendrick Lamar|7KXjTSCq5nL1LoYtL7XAwS,31c9IHwCIONmUYW0jL7Riz,7ujx3NYtwO2LkmKGz59mXp
+2017|LOVE.|Kendrick Lamar
+2017|Magnolia|Playboi Carti|1e1JKLEDKP7hEQzJfNAgPl
+2017|Mask Off|Future|0VgkVdmE4gld66l8iyGjgx,3rOSwuTsUlJp0Pu0MkN8r8
+2017|Mo Bamba|Sheck Wes|3QybPutx0Tjk472bBKjNWn,1xzBco0xcoJEDXktl7Jxrr
+2017|Ric Flair Drip|Offset & Metro Boomin|7sO5G9EABYOXQKNPNiE9NR
+2017|See You Again (feat. Kali Uchis)|Tyler, the Creator|7KA4W4McWYRpgf0fWsJZWB
+2017|T-Shirt|Migos|7KOlJ92bu51cltsD9KU5I7,2HgGPga67UQXWW2JLuYE6E
+2017|XO Tour Llif3|Lil Uzi Vert|7GX5flRQZVHRAGd6B4TmDO,2eMwDehkIC1j68U6FA3Eiq,0q1iweKeEOzuxrWL7cOckw
+2017|rockstar|Post Malone|0e7ipj03S05BNilyu5bRzt,7wGoVu4Dady5GV0Sv4UIsx,2U7Hu2RaNQNRi7izoJyZaX
+2018|A Lot|21 Savage|2t8yVaLvJ0RenpXUIAC52d
+2018|All the Stars|Kendrick Lamar|3GCdLUSnKSMJhs4Tj6CV3s,66kQ7wr4d2LwwSjr7HXcyr,2Imq77E6CEJR5TPUxlJvTY
+2018|Drip Too Hard|Lil Baby & Gunna|3FQwvjvKnE3O4YKawVUNpA,1BxkZE73h9BN3qwuA15TA3
+2018|God's Plan|Drake|6DCZcSspjsKoFjzjrWoCdn,6T8cJz5lAqGer9GUHGyelE,2XW4DbS6NddZxRPm5rMCeY
+2018|Going Bad|Meek Mill|2IRZnDFmlqMuOrYOLnZZyc
+2018|I Like It|Cardi B|58q2HKrzhC3ozto2nDdN4z,27g5jb8SH4CZrPWZFVmq97
+2018|In My Feelings|Drake|2G7V7zsVDxg1yRsu7Ew9RJ,0bAkKNCQfWkexHFn7fIKns
+2018|Killshot|Eminem|1jo3TwNGCXfNdB5uba3ZVv
+2018|Lucid Dreams|Juice WRLD|285pBltuF7vW8TeWk8hdRR,32iYwQ4OYiurnGnOfJ1aEh,0s3nnoMeVWz3989MkNQiRf
+2018|Moonlight|XXXTENTACION|0JP9xo3adEtGSdUEISiszL,2sp5BRWoPsQsJeDX72M2tu
+2018|Nice for What|Drake|3CA9pLiwRIGtUBiMjbZmRw,1cTZMwcBJT0Ka3UJPXOeeN,0HVv5bEOiI9a0QfgcASXpX
+2018|Nonstop|Drake|2Vx8E3K5icPZR7OCklWBXX,0TlLq3lA83rQOYtrqBqSct
+2018|Old Town Road|Lil Nas X|0F7FA14euOIX8KcbEturGH,53CJANUxooaqGOtdsBTh7O,2pMl9Sx4glsuk5ikZtFBtX
+2018|Plug Walk|Rich the Kid|6mAz8D1TmlTuef90dbNIiZ,1ZAyjvIk9YiD76yYy0TEG6,0gD6lWJhbXHWNVwQziSVvl
+2018|Psycho|Post Malone|3swc6WTsr7rl9DqQKQA55C,7wrDRQgHlvDnimrRHfQZxt,65NwOZqoXny4JxqAPlfxRF
+2018|SAD!|XXXTENTACION|3ee8Jmje8o58CHK66QrVC2,500rrRPwBWD2slEEljcha2,3MxwkxdOyQxGjT3UeOqCEk
+2018|SICKO MODE|Travis Scott|2xLMifQCjDGFmkHkpNLD9h
+2018|Sunflower|Post Malone
+2018|This Is America|Childish Gambino|0b9oOr2ZgvyQu88wzixux9
+2018|ZEZE|Kodak Black|7l3E7lcozEodtVsSTCkcaA,0FZ4Dmg8jJJAPJnvBIzD9z,0BkvZes677Mcp5WVUQjRxD
+2019|Dior|Pop Smoke|79s5XnCN4TJKTVMSmOx8Ep
+2019|EARFQUAKE|Tyler, the Creator|5hVghJ4KaYES3BFUATCYn0
+2019|HIGHEST IN THE ROOM|Travis Scott|3eekarcy7kvN4yt5ZFzltW
+2019|Hot Girl Summer|Megan Thee Stallion|5N1o6d8zGcSZSeMFkOUQOk,5EjNEaFiXpddlZglT4RoWi
+2019|Middle Child|J. Cole|2JvzF1RMd7lE3KmFlsyZD8
+2019|Money in the Grave|Drake
+2019|Ransom|Lil Tecca|1lOe9qE0vR9zwWQAOk6CoO,6EOKwHETwSkZ9gW2b6ASE0,1xbtojAZsQjOgiGdGX6ChU
+2019|Suge|DaBaby|2gwkD6igEhQbDQegRCcdoB
+2019|The Box|Roddy Ricch|0nbXyq5TXYPCO7pr3N8S4I
+2020|For the Night|Pop Smoke|0PvFJmanyNQMseIFrU708S
+2020|Godzilla|Eminem|7FIWs0pqAYbP91WWM0vlTQ
+2020|Laugh Now Cry Later|Drake|2SAqBLGA283SUiwJ3xOUVI
+2020|Life Is Good|Future|1K5KBOgreBi5fkEHvg5ap3,5yY9lUy8nbvjM1Uyo1Uqoc
+2020|Mood|24kGoldn|4jPy3l0RUwlUI9T5XHBW2m,3tjFYV6RSFtuktYl3ZtYcq
+2020|ROCKSTAR|DaBaby|1FHf9qmNWwDsZYdLnteiQI,3NEqymGUS8TrDlaJi9HkI6,7ytR5pFWmSjzHJIeQkgog4
+2020|Savage|Megan Thee Stallion|55CHeLEfn5iJ0IIkgaa4si
+2020|The Bigger Picture|Lil Baby|44gRhRi2OhEf7moAUj6MD1,3HNWVQHXpW70ubsDhvnegu
+2020|WAP|Cardi B|4Oun2ylbjFKMPTiaSbbCih
+2020|What You Know Bout Love|Pop Smoke|1tkg4EHVoqnhR6iFEXb60y
+2020|Whats Poppin|Jack Harlow|3Q6F8RByyhRTJpRtZLY3cg,1jaTQ3nqY3oAAYyCTbIvnM
+2020|Whoopty|CJ|5vGLcdRuSbUhD8ScwsGSdA,1t9WgS8FN0534tLBRwbaxO,1RSzyxqtIO4yX3EyiV4zT5
+2021|Hurricane|Kanye West|6Hfu9sc7jvv6coyy2LlzBF,0RbW8kWozrVSIGb4V13o0o
+2021|INDUSTRY BABY|Lil Nas X|27NovPIUIRrOZoCHxABJwK,5Z9KJZvQzH6PFmb8SNkxuk
+2021|Knife Talk|Drake|2BcMwX1MPV6ZHP4tUT9uq6
+2021|MONTERO (Call Me by Your Name)|Lil Nas X|1SC5rEoYDGUK4NfG82494W,67BtfxlNbhBmCDR2L2l8qd,3BZEcbdtXQSo7OrvKRJ6mb
+2021|Thot Shit|Megan Thee Stallion|7FdmHr87G79PDRGy9SPBkZ,5zNW5ARjYhJQJz1AChP33n
+2021|Up|Cardi B|1M4OcYkxAtu3ErzSgDEfoi
+2021|Way 2 Sexy|Drake|0k1WUmIRnG3xU6fvvDVfRG
+2021|family ties|Baby Keem|7Bpx2vsWfQFBACRz4h3IqH,3QFInJAm9eyaho5vBzxInN
+2022|Creepin'|Metro Boomin|2dHHgzDwk4BJdRwy9uXhTO
+2022|F.N.F. (Let's Go)|GloRilla
+2022|First Class|Jack Harlow|1rDQ4oMwGJI7B4tovsBOxc,0wHFktze2PHC5jDt3B17DC,5pZEThCuY84PiajfmeOJ3i
+2022|Jimmy Cooks|Drake|3F5CgOj3wFlRv51JsHbxhe
+2022|Just Wanna Rock|Lil Uzi Vert|4FyesJzVpA39hbYvcseO2d
+2022|N95|Kendrick Lamar|0fX4oNGBWO3dSGUZcVdVV2,2FeBslNBMdR9V58uv6hd2t
+2022|Rich Flex|Drake & 21 Savage|1bDbXMyjaUIooNwFE9wn0N
+2022|Super Freaky Girl|Nicki Minaj|2uHn71ZwsodBen5QUUDqHw,4C6Uex2ILwJi9sZXRdmqXp,2yjlYDiNiQkdxVqTlaSrlX
+2022|Superhero (Heroes & Villains)|Metro Boomin|0vjeOZ3Ft5jvAi9SBFJm1j
+2022|WAIT FOR U|Future|59nOXPmaKlBfGMDeOVGrIK
+2023|Agora Hills|Doja Cat|5PyDJG7SQRgWXefgexqIge
+2023|All My Life|Lil Durk|6HgWWaMu31KdOpEG5l28BG
+2023|FE!N|Travis Scott|42VsgItocQwOQC3XWZ8JNA
+2023|First Person Shooter|Drake|7aqfrAY2p9BUSiupwk3svU
+2023|Lovin on Me|Jack Harlow|4xhsWYTOGcal8zt0J161CU
+2023|MELTDOWN|Travis Scott|67nepsnrcZkowTxMWigSbb
+2023|Paint the Town Red|Doja Cat|56y1jOTK0XSvJzVv9vHQBK
+2023|Rich Baby Daddy|Drake|1yeB8MUNeLo9Ek1UEpsyz6
+2024|CARNIVAL|¥$|2McT2fkH0VDqPsbiB9HWPq
+2024|DENIAL IS A RIVER|Doechii|1eTaznNW4Xxtx9za2SMTXB
+2024|Get It Sexyy|Sexyy Red|2MjXWroB9wlTG2kqv3avfS,6UmKnXmG7VmYqFnmSPOfRj
+2024|Houdini|Eminem|2HYFX63wP3otVIvopRS99Z,1CDQzbCz4KSQxHe7LMEgRM
+2024|Like That|Future|2tudvzsrR56uom6smgOcSf
+2024|Not Like Us|Kendrick Lamar|6AI3ezQ4o3HUoP6Dhudph3
+2024|TGIF|GloRilla|31TVho4kOuAeRmLYGIEuWn
+2024|euphoria|Kendrick Lamar|77DRzu7ERs0TX3roZcre7Q
+2024|luther|Kendrick Lamar|2CGNAOSuO1MEFCbBRgUzjd
+2024|squabble up|Kendrick Lamar|0nj9Bq5sHDiTxSHunhgkFb,4kGlAkGC58crFvxfegBhNs
+2024|tv off|Kendrick Lamar|0aB0v4027ukVziUGwVGYpG,75bsrBtmM57lhi55yOfzBL
+2025|Anxiety|Doechii|1musbempyJAw5gfSKZHXP9,3LPLRNr58Z9Pn0clnEtkXb,3FjK86616FbluOfTxNK2gY
+2025|EVIL J0RDAN|Playboi Carti|6iycYUk3oB0NPMdaDUrN1w
+2025|NOKIA|Drake|2u9S9JJ6hTZS3Vf22HOZKg
+2025|What Did I Miss?|Drake
+2026|Janice STFU|Drake
+2026|Shabang|Drake
+#soul
+1970|ABC|The Jackson 5|5YT4HRfumwUivqnvB4AL90,1Fe44y3C5yHuJ3g6dV4ToM,6cb0HzFQPN4BGADOmSzPCw
+1971|Ain't No Sunshine|Bill Withers|1k1Bqnv2R0uJXQN4u6LKYt
+1971|What's Going On|Marvin Gaye
+1972|Superstition|Stevie Wonder|7yss3y4G3zjtufzx8adHMb,2hUSKfJpP9twYacueqlzGl,7iZq5g7cQRKJlnqGCJbJFI
+1974|Kung Fu Fighting|Carl Douglas|7K8QsHbmUpSX37oOCL4e2g,6qa3dw9POlFwVClCwly95d
+1974|No Woman, No Cry|Bob Marley & The Wailers|3PQLYVskjUeRmRIfECsL0X
+1975|You Sexy Thing|Hot Chocolate|714hERk9U1W8FMYkoC83CO
+1976|Isn't She Lovely|Stevie Wonder
+1977|Easy|Commodores|1JQ6Xm1JrvHfvAqhl5pwaA,0wtHjEAzLYYyGuk2WtpGwS,2w8OZpyOHhT0ykCqLfejQB
+1977|I Feel Love|Donna Summer|1vCBk33l9HaWp5FOnhSGxk,2e9Nba9tuujC3eehtJ5KQ2
+1977|Stayin' Alive|Bee Gees|5ubvP9oKmxLUVq506fgLhk,4UDmDIqJIbrW0hMBQMFOsM,7qK3JFriCqLorQivsJYG2X
+1978|Got to Be Real|Cheryl Lynn|58r4JuwHhXLAkttkaUZfLw
+1978|I Will Survive|Gloria Gaynor|7rIovIsXE6kMn629b7kDig,7cv28LXcjAC3GsXbUvXKbX,1MrcbZai6wumuSm6JJ6BUA
+1978|Le Freak|CHIC|7Kszjzps0xbQXyo1pO4KfE
+1978|September|Earth, Wind & Fire|3kXoKlD84c6OmIcOLfrfEs,2grjqo0Frpf2okIBiifQKs,7Cuk8jsPPoNYQWXK9XRFvG
+1978|Y.M.C.A.|Village People|3ypMsqUwfNFMiooMLVHfkp,4YOJFyjqh8eAcbKFfv88mV
+1978|You Make Me Feel (Mighty Real)|Sylvester|0RnCUYXa7jhgTXtiMXF2PQ,7DO2Jjx3HOUUuTQPVhzWTS
+1979|Don't Stop 'Til You Get Enough|Michael Jackson|46eu3SBuFCXWsPT39Yg3tJ
+1979|Good Times|CHIC|0G3fbPbE1vGeABDEZF0jeG
+1979|Ring My Bell|Anita Ward|7GK2KVYH8FrTC9zehmjVMd
+1979|We Are Family|Sister Sledge|5IKLwqBQG6KU6MP2zP80Nu
+1980|Celebration|Kool & The Gang|3K7Q9PHUWPTaknlbFPThn2,6HIVJXpdvp1C1ubfnkFnz8,0puqSsCdrsmI3HRlpRF5SB
+1980|Could You Be Loved|Bob Marley & The Wailers|5O4erNlJ74PIF6kGol1ZrC,61dXuN3VyqGOyOeMfJXIPh
+1980|Funkytown|Lipps Inc.|7723JnKU2R15Iv4T7OJrly,4MFoiFTkO0y3KIy9aBe2bS
+1980|Upside Down|Diana Ross|3pbtBomO4Zt5gGiqsYeiBH,2koluJQJMBHkhQQ7YNYIGm,1tMDudccEXni3tEQrBf6FL
+1982|Sexual Healing|Marvin Gaye|3VZmChrnVW8JK6ano4gSED
+1983|Let the Music Play|Shannon|4d8Bqtm7ODdQLFXxPSuK64
+1984|I Feel for You|Chaka Khan|7DCiOOtP3baRrHoSzlkNuj,26vKwxgkbm2jcKyjvmScPK
+1984|Purple Rain|Prince|1uvyZBs4IZYRebHIB1747m,54X78diSLoUDI3joC2bjMz
+1986|Kiss|Prince|62LJFaYihsdVrrkgUOJC05
+1992|End of the Road|Boyz II Men|3l3xTXsUXeWlkPqzMs7mPD,1c48FSKfpobDF3VzopU10V,0xgcD5kQFrPbQQrzVYqw6h
+1994|Waterfalls|TLC|6qspW4YKycviDFjHBOaqUY
+1995|Fantasy|Mariah Carey|6xkryXuiZU360Lngd4sx13
+1996|Killing Me Softly With His Song|Fugees|0Q0IVlqMV64kNLlwjPj0Hl,2HAVFycrhtbmLxyyxpm6JI
+1996|Virtual Insanity|Jamiroquai|0dCr3qIupWh36ilLjRHi4P
+1999|No Scrubs|TLC|1KGi9sZVMeszgZOWivFpxs,5iJUGd5boRXsCmW00B3Mtq
+1999|Say My Name|Destiny's Child|7H6ev70Weq6DdpZyyTmUXk,2gSyc23Hua25fqSFpgAh6W
+2000|Try Again|Aaliyah|6dp3XPQJuC7qP7TaEFVgL5,1kuZSCuFZh718pUEMhgfSs
+2001|Fallin'|Alicia Keys|0KQx6HOpJueiSkztcS0r7D
+2001|Family Affair|Mary J. Blige|3aw9iWUQ3VrPQltgwvN9Xu
+2001|Survivor|Destiny's Child|2Mpj1Ul5OFPyyP4wB62Rvi
+2004|Yeah!|USHER|5rb9QrpfcKFHM1EUbSIurX,0XUfyU2QviPAs6bxSpXYG4
+2005|We Belong Together|Mariah Carey|4EI8VuxUuIHKfafU72emqz,3LmvfNUQtglbTrydsdIqFU,61sRkEACcXECFXGjbEzm4V
+2005|Welcome to Jamrock|Damian Marley
+2006|Crazy|Gnarls Barkley|1vxw6aYJls2oq3gW0DujAo
+2007|No One|Alicia Keys|0mZ5GyrHG908lqrHaTw4hi,6IwKcFdiRQZOWeYNhUiWIv,0JEqGkvUiMTQmFY6sgL9kg
+2012|Thinkin Bout You|Frank Ocean|7DfFc7a6Rwfi3YQMRbDMau
+2015|Can't Feel My Face|The Weeknd|6RsWqX8zABZLhZydXxEFOm,22VdIZQfgXJea34mQxlt81
+2016|24K Magic|Bruno Mars|6b8Be6ljOzmkOmFslEb23P,15gVYensbJgM9QDIFjB01c
+2016|Redbone|Childish Gambino|3vQ4T78TTMOjQXGfXVKQJo,3kxfsdsCpFgN412fpnW85Y,0wXuerDYiBnERgIpbb3JBR
+2016|Starboy|The Weeknd|7MXVkk9YMctZqd1Srtv4MB,2MugnVou4z1c7oh1kWHfZO,0Jfqd9wbqlDAT5wCrck0Dc
+2017|Best Part|Daniel Caesar|1Q7EgiMOuwDcB0PJC6AzON,1RMJOxR6GRPsBHL8qeC2ux,4OBZT9EnhYIV17t4pGw7ig
+2020|Save Your Tears|The Weeknd|5QO79kh1waicV47BqGRL3g
+2021|Leave the Door Open|Silk Sonic|02VBYrHfVwfEWXk5DXyf0T,4WkPkgFRxRR7RCnBMehalO,1jAVN7pbj6QvSxxxZzb8NT
+2022|About Damn Time|Lizzo|1PckUlxKqWQs3RlWXVBLw3,6g09Qne3XpX1bYIFHbW4lI,5F4WWQDagclYJPuIP9ovJP
+2022|BREAK MY SOUL|Beyoncé|5pyoxDZ1PX0KxBxiRVxA4U,2KukL7UlQ8TdvpaA7bY3ZJ
+2022|Kill Bill|SZA|1Qrg8KqiBpW07V7PNxwwwL,3OHfY25tqY28d16oZczHc8
+2023|Water|Tyla|5aIVCx5tnk0ntmdiinnYvw
+2024|Million Dollar Baby|Tommy Richman|7fzHQizxTqy8wTXwlrgPQQ,5AJ9hqTS2wcFQCELCFRO7A
+#latin
+1970|Oye cómo va|Santana|5u6y4u5EgDv0peILf60H5t
+1985|Conga|Gloria Estefan|4aMT5LHe8A2uIc11H8Cx2m
+1987|Bamboléo|Gipsy Kings|3iB8eciGU9vZkaDYkz7Ir9
+1989|Lambada|Kaoma|6xepovPqjvrkEw9Y5AMmTm
+1993|Macarena|Los del Río|4Y6cDd4EPHcEbiUKdyvNwM
+1999|Bailamos|Enrique Iglesias
+1999|Livin' la Vida Loca|Ricky Martin|0Ph6L4l8dYUuXFmb71Ajnd
+1999|Smooth|Santana|0n2SEXB2qoRQg171q7XqeW,2pX4FpOgwItRVPPUFdRcxA
+2000|She Bangs|Ricky Martin|1uPrIHgYztXSkkcts9jet8
+2002|Obsesión|Aventura|65H6t1WQBim6q93yM8fEwn,64sSpGnQG05qu54wTqfekE
+2004|Gasolina|Daddy Yankee|5YoITs1m0q8UOQ4AW7N5ga,228BxWXUYQPJrJYHDLOHkj,6jEZLz3YpnEBRpVkv35AmP
+2004|La Camisa Negra|Juanes
+2005|La Tortura|Shakira|53AafWSzYsiJKnAtJTUB5f,0S5eBnwtkuFB0TQTlVqW6C
+2005|Rakata|Wisin & Yandel|1kQqiC1rS1FiuVpeBKN0QN,1hUxy4xuXlzRENHPg5Qqdb
+2010|Danza Kuduro|Don Omar|2a1o6ZejUi8U3wzzOtCOYw,6DXLO8LndZMVOHM0wNbpzg,4sCSUQnWQ6HJsOMjfPicdn
+2010|Loca|Shakira|42k1KeBehAd83lrGt1okiC
+2011|Ai Se Eu Te Pego|Michel Teló|0INaMqjJJe1BZpnWuCxDzt
+2013|Vivir mi vida|Marc Anthony|3QHMxEOAGD51PDlbFPHLyJ
+2014|Bailando|Enrique Iglesias
+2015|El perdón|Nicky Jam|7qCAVkHWZkF44OzOUKf8Cr,63MgFVcIldlw51imFtcgK1
+2015|Ginza|J Balvin|2C2TGgFzrTRIOdQS1vUN5h,0sfQW9kNtzBfFBCpN1p3c0,1FdEytNpgLuMXo5EsVWj1f
+2016|Chantaje|Shakira|6mICuAdrwEjh6Y6lroV2Kg,1WniHvhq9zTkny0WvGXX8o
+2016|La Bicicleta|Carlos Vives|0sXvAOmXgjR2QUqLK1MltU,0Gx4VrHzS7pZOEAGrmXXBH
+2016|Safari|J Balvin|456xBIOmLRoLzCvCzZrWge,4tKNaV5CxlztGumpxi5F9F,6rQSrBHf7HlZjtcMZ4S4bO
+2017|Despacito|Luis Fonsi|6habFhsOp2NvshLv26DqMb,7CUYHcu0RnbOnMz4RuN07w,4aWmUDTfIPGksMNLV2rQP2
+2017|Felices los 4|Maluma|1RouRzlg8OKFeqc6LvdxmB,0qYTZCo5Bwh1nsUFGZP3zn
+2017|Mi Gente|J Balvin|7COfe3P7KgfwDwIRB8LIDw,4ipnJyDU3Lq15qBAYNqlqK,1DoK3CdipMjplLk5LXUdcp
+2017|Échame la culpa|Luis Fonsi|0mlAOSILGRys2IbvyOT5VJ,4mvkaRAZtSBHrVVQkUZqiq,1ZAqZgxVavsxWN5nKhYIIL
+2018|Calma|Pedro Capó|6aLJnupvPpT9HLv3xaUhe1
+2018|MALAMENTE|ROSALÍA|1B0BQaSRHxhI0AUlItY3LK
+2018|MIA|Bad Bunny|116H0KvKr2Zl4RPuVBruDO,3gE4eQH3K83Sght0ZLvuBK,5hnGly9RuGiixupoVrLTNI
+2018|Taki Taki|DJ Snake|0KoiMHhqKLoL4xM54rcWYY,4w8niZpiMy6qz1mntFA5uM,7Ifnxt3NpU9Ky2VhC1RDUi
+2018|X|Nicky Jam|5YUyW9opqNsMSEzzecZih1,39N9RPD9MRb5WmoLzNzPeA
+2019|China|Anuel AA|0KkIkfsLEJbrcIhYsCL7L5,2ksOAxtIxY8yElEWw8RhgK
+2019|Con Altura|ROSALÍA|2qG5sZ7Si6sdK74qLxedYM
+2019|Con Calma|Daddy Yankee|5w9c2J52mkdntKOmRLeM2m,1qdiryo9D6QgoZw9beV72q
+2019|Tusa|KAROL G|0dKg2vGC1hFqcK5LGTaKzX,7k4t7uLgtOxPwTpFmtJNTY,47960GBapFd2ZJU6LbtwZz
+2020|Bichota|KAROL G|1WvrDdouh6C51In1SdATbq,7vrJn5hDSXRmdXoR30KgF1,3KdWHGx14Di5mW6jV8hNC0
+2020|Caramelo|Ozuna|3gD4J3RUHy4OUuZ3qAiaiG
+2020|DÁKITI|Bad Bunny|47EiUVwUp4C9fGccaPuUCS,4MzXwWMhyBbmu6hOcLVD49
+2020|Hawái|Maluma|1yoMvmasuxZfqHEipJhRbp,4uoR6qeWeuL4Qeu2qJzkuG
+2020|Yo Perreo Sola|Bad Bunny|0SqqAgdovOE24BzxIClpjw
+2020|telepatía|Kali Uchis|6tDDoYIxWvMLTdKpjFkc1B
+2021|Pepas|Farruko|2B4GHvToeLTOBB4QLzW3Ni,5fwSHlTEWpluwOM0Sxnh5k
+2021|Todo de Ti|Rauw Alejandro|3rdAz1fbUfZxYgaCviYhRo,4fSIb4hdOQ151TILNsSEaF,5RwV8BvLfX5injfqYodke9
+2022|DESPECHÁ|ROSALÍA|53tfEupEzQRtVFOeZvk7xq,5ildQOEKmJuWGl2vRkFdYc
+2022|La Bachata|Manuel Turizo|3tt9i3Hhzq84dPS8H7iSiJ,5ww2BF9slyYgNOk37BlC4u
+2022|Me Porto Bonito|Bad Bunny|6Sq7ltF9Qa7SNFBsV5Cogx
+2022|Ojitos Lindos|Bad Bunny|3k3NWokhRRkEPhCzPmV8TW
+2022|PROVENZA|KAROL G|3HqcNJdZ2seoGxhn0wVNDK,7dSZ6zGTQx66c2GF91xCrb,7eEL9KyVPyH1lqqgoEIvxZ
+2022|Quevedo: Bzrp Music Sessions, Vol. 52|Bizarrap|2tTmW7RDtMQtBk7m2rYeSw
+2022|Tití Me Preguntó|Bad Bunny|1IHWl5LamUGEuP4ozKQSXZ
+2023|Classy 101|Feid|1hZsWUnLbqRw09jLAMQSsb,6XSqqQIy7Lm7SnwxS4NrGx
+2023|Ella Baila Sola|Eslabon Armado|3qQbCzHBycnDpGskqOWY0E
+2023|Lala|Myke Towers|7ABLbnD53cQK00mhcaOUVG
+2023|Shakira: Bzrp Music Sessions, Vol. 53|Bizarrap|4nrPB8O7Y7wsOCJdgXkthe
+2023|TQG|KAROL G|0DWdj2oZMBFSzRsi2Cvfzf
+2023|un x100to|Grupo Frontera|51Awtxah1bdEZCnUP3i70E,2yzshFeBIwH8tWIqHEFLeD
+2024|Si Antes Te Hubiera Conocido|KAROL G|6WatFBLVB0x077xWeoVc2k,73scB4Q4fcOmnsBVZPmk32
+2025|BAILE INoLVIDABLE|Bad Bunny|2lTm559tuIvatlT1u0JYG2
+2025|DtMF|Bad Bunny|3sK8wGT43QFpWrvNQsrQya
+2025|NUEVAYoL|Bad Bunny|5TFD2bmFKGhoCRbX61nXY5
+2026|Dai Dai|Shakira & Burna Boy|0kosUz0jePvjiz4ctmR6wL
+#edm
+1974|Autobahn|Kraftwerk
+1976|Oxygène, Pt. 4|Jean-Michel Jarre|4pbzF8W8RnqlN5epqkI1Qf
+1977|Magic Fly|Space|3VkPfiwwaYme0mbNEciJXN
+1977|Trans-Europe Express|Kraftwerk|3UjH6apk0ogZeIqhHbjrRU
+1978|Das Model|Kraftwerk
+1979|Video Killed the Radio Star|The Buggles|7o7E1nrHWncYY7PY94gCiX,7nm8w9dMwTjlWDosdnxBSn,6t1FIJlZWTQfIZhsGjaulM
+1980|Enola Gay|Orchestral Manoeuvres in the Dark|3NYCaxkggl0Hh8vQptSUvV,3jyjiqS0gbhWsjrxrdFB8l,3WIg3fd3W8I5HU8g3Y6P0k
+1980|Fade to Grey|Visage|3yobQNuKVJ62WDU7h725Fu,3zJUF2PWvKR0qSqkm2Ps28
+1981|Don't You Want Me|The Human League|3L7RtEcu1Hw3OXrpnthngx,76fhsLmTZOY54x9Y2rLC2z,6zVdlNTvo0guva6GazxbXL
+1981|Just Can't Get Enough|Depeche Mode|0qi4b1l0eT3jpzeNHeFXDT,0xuXRQJfxmdP6gvfDe2Z4L,2FpyKkCFIfqmp6eQx4Rn1V
+1983|Blue Monday|New Order|1RSy7B2vfPi84N80QJ6frX
+1984|Smalltown Boy|Bronski Beat|5vmRQ3zELMLUQPo2FLQ76x,1nz1xzqPN4xYZtR4zgiLxt
+1984|You Spin Me Round (Like a Record)|Dead or Alive|1ChulFMnwxoD74Me8eX2TU,0BB9eUBBaaX6GALSYNcEp7
+1987|It's a Sin|Pet Shop Boys|5fy4vfEtv6lzqLx2Mt7stF,3GNwCZIv4xKUiyoaQfj9Ah,6IDHh3FcwLVcG5NsmpQgg2
+1987|Pump Up the Volume|M/A/R/R/S|60L8m3PCDp0cTytHjUe0qW
+1988|Theme from S-Express|S'Express|7aJXYkmIaal2eE82oWh6z5
+1989|Pump Up the Jam|Technotronic|12DVGoYMPBebItALnmaNdT
+1989|Ride on Time|Black Box
+1990|The Power|SNAP!|3P5dVXm98CgVuEpcW2HsUk,0nQLxiNGbbUoSGrxksETLm
+1991|Gypsy Woman (She's Homeless)|Crystal Waters|2jBQYMPjY0UspZAVyYPRUG
+1992|It's My Life|Dr. Alban|4TOGkYS141L15SkVosAp7Z
+1992|Rhythm Is a Dancer|SNAP!|5uFYYOyT3EclOVhiFzPJSz,1IWzfq3sLedGQ3fb2hAMBA
+1993|All That She Wants|Ace of Base|12BbMJsJi65mxneq6c9Lm7
+1993|Mr. Vain|Culture Beat|2rTYgHxgcndkUrRoU7x0Sv
+1993|No Limit|2 Unlimited|1hGvGM76KOX6tpAyaHB0au
+1993|Show Me Love|Robin S|4t0UsYzmmmZRMTWn77jiGF,2WIwmd809qDTOn4UJgDnNi
+1993|The Rhythm of the Night|Corona|3L9RIFcNF9IDGPRE96EO7N
+1994|Inner City Life|Goldie|0O7xFEqePrcTUgOi4qe0uB
+1994|Saturday Night|Whigfield|1gyaphIqlNbfhlQTUJ8iNr
+1995|Be My Lover|La Bouche|3vSn1frPgFcRXrjWOfhMLl,1bttWPpJQmn9zdi951BcAZ
+1995|Insomnia|Faithless|3dX6WDwnHwYzB5t754oB4T,5z5wYWL1IO6y2yEFBOiGt0,0OPSrinxlwPaT3rh8KhWdc
+1995|Missing (Todd Terry Remix)|Everything But the Girl|12JS8jXv0pcLAke3nIyejB
+1995|Scatman (Ski-Ba-Bop-Ba-Dop-Bop)|Scatman John|0wP3e5PzSxafy2TRtlayq9
+1996|Breathe|The Prodigy|0Ja4hLKiUSw01E01pJ1yGr,5oPUBUzrAnwvlmMzl1VW7Y
+1996|Firestarter|The Prodigy|79CUrU5o2KAVDTNm4x3eGU,1GTPxha6U7x9ElVxkQw3OK
+1996|Freed from Desire|Gala|3Ucr6hQQuY8cZ0UqXV8uO2
+1996|Professional Widow (Armand Van Helden Remix)|Tori Amos|7pRDFBYPmUWBFnpwDhzqGm
+1997|Around the World|Daft Punk|1pKYYY0dkg23sQQXi0Q5zN
+1997|Block Rockin' Beats|The Chemical Brothers|2wPFy7SAFnt9Nj2TipWcqb,1FNvrp5K02oThumS6gllzp,35g78KATz0u3gUVRsOvBV8
+1997|Smack My Bitch Up|The Prodigy|48vDCZIRmrFO33fH4QU4ij
+1998|9 PM (Till I Come)|ATB|1CgbwsrNDlFrRuk2ebQ7zr
+1998|Blue (Da Ba Dee)|Eiffel 65|5FgtdSf7I5lClThz2ptWvl
+1998|God Is a DJ|Faithless|4exGSaz6lVTxxZVF1xVD4k,1pUFYb9peWkK8m1WCKNRjp
+1998|Music Sounds Better with You|Stardust|303ccTay2FiDTZ9fZ2AdBt
+1998|Right Here, Right Now|Fatboy Slim|5Sh9v7RwibuV34tdjscwx5
+1998|Teardrop|Massive Attack|67Hna13dNDkZvBpTXRIaOJ,36G7q9VtOVEYhuALFcO04W,7AsDBabKF8ktqq3blmXFuk
+1998|The Rockafeller Skank|Fatboy Slim|5AgCO3dc2kuSicCsw09YCA
+1999|Better Off Alone|Alice Deejay
+1999|Bla Bla Bla|Gigi D'Agostino|04zrPERrSO4CfyargthKJ9
+1999|L'amour toujours|Gigi D'Agostino|52LJ3hyknOijCrE5gCD0rE
+1999|Porcelain|Moby|6EXi6ZqTITKGtVBKqbphjL
+1999|Red Alert|Basement Jaxx|1lLacHBitnE9H4bdN3CefH
+1999|Sing It Back (Boris Dlugosch Mix)|Moloko|4O0LwyuV3U18Hg5AxILDlI
+2000|Groovejet (If This Ain't Love)|Spiller|1o2QXBJvkXTgDDM6EvjU9I
+2000|Lady (Hear Me Tonight)|Modjo|49X0LAl6faAusYq02PRAY6
+2000|One More Time|Daft Punk|0DiWol3AO6WpXZgp0goxAV
+2000|Operation Blade (Bass in the Place)|Public Domain|0tIh6OrkYVIH3LrurhXqjB
+2001|Harder, Better, Faster, Stronger|Daft Punk|5W3cjX2J3tjhG8zb6u0qHn
+2001|Where's Your Head At|Basement Jaxx|3cJh89D0za2SW705fNBo3b
+2002|At Night|Shakedown|7bvyn8QyVbuJ9GIjUG4z7M
+2002|Love Don't Let Me Go|David Guetta|0mIAWTIXUP9Os5RBXKclO6
+2002|Star Guitar|The Chemical Brothers|19mC6xktT1JyyycK6cQaXA
+2003|Make Luv|Room 5|5HFPfp2p6V4pycGKaIMlIH
+2003|Satisfaction|Benny Benassi|0lwyzp7GppQxv0Eu6wRkUo
+2004|Call on Me|Eric Prydz|1As4KC3YYpu89aBt7EqL2m
+2004|Galvanize|The Chemical Brothers|4bz7uB4edifWKJXSDxwHcs
+2004|Lola's Theme|The Shapeshifters|5mAh5J4w6BEZkajB1M7XrB,6S4CAlzs3rNCYelbU2EY36,1seF5FpRtNXsmNxlEDDxuN
+2005|Axel F|Crazy Frog|0Bo5fjMtTfCD8vHGebivqc
+2005|Every Time We Touch|Cascada|5YJtMNWKe55yr49cyJgxva,74PyndGWYtfs86n60lAsYW,5aEqcblO0Z6JloFJXtxyhe
+2005|Love Generation|Bob Sinclar|7M13FwBAKWNa2jqcZeUhL6
+2005|Tarantula|Pendulum|7ifq3etzDP60X1IRaFVngl
+2005|Technologic|Daft Punk|1iNeZGJsoC0D7ZyJTdIbDS
+2006|Put Your Hands Up for Detroit|Fedde Le Grand|2tyMOrVliF1wRnumVdcEwP
+2006|Rock This Party (Everybody Dance Now)|Bob Sinclar|0Qn0i8df7Q76ej3RAXAtI2
+2006|We Are Your Friends|Justice vs. Simian|5f5RzlEgheGXEsYAvmYil8
+2006|World, Hold On|Bob Sinclar|3HGwI9qwq5XqBDeZBV3zti
+2007|D.A.N.C.E.|Justice|33yAEqzKXexYM3WlOYtTfQ
+2007|Kids|MGMT|5NXQPIl8LBpeaVQJUj2DE0,1jJci4qxiYcOHhQR247rEU,5QldjuXcxplhjjUqLrzl6H
+2007|Love Is Gone|David Guetta|2MGRnjJc7C0z3EOEWRqcMw
+2008|I Remember|deadmau5|2edcAWwKM7SQajsFGP0edC
+2008|Pjanoo|Eric Prydz|0F2BxpbxH8Yc3pLub48hrb
+2008|Propane Nightmares|Pendulum|6tC2iHfUlzB2W4ntXXL2BH,6B9mcMqfCvjoB9GD3xxL1Z
+2009|Alors on danse|Stromae|2GYHyAoLWpkxLVa4oYTVko,6LXRvh3S8TB5P1PKy4lY1S
+2009|Sexy Bitch|David Guetta|127uq83uGFapbddqiMUKky,77V0TWycxV4wuhcip5LF3X,1B3t5xC2jzTgjDOwawchu8
+2009|Strobe|deadmau5|6c9EGVj5CaOeoKd9ecMW1U,4kJWtxDDNb9oAk3h7sX3N4
+2009|When Love Takes Over|David Guetta|619bJQ9uDi8dnXzLebFI7y
+2010|Barbra Streisand|Duck Sauce|1tQCOdjHZAv7wlKaV54QsQ
+2010|Hello|Martin Solveig|0Nlvx4FIjNscz5b25ccCuk
+2010|One|Swedish House Mafia|3GqdU7BqLVpP7hBtlncv3n,1beeD7dhYYODv4dl55wNRK
+2010|Scary Monsters and Nice Sprites|Skrillex|5q8oybjZelukF4h0CzSUN9
+2010|We No Speak Americano|Yolanda Be Cool|0CJ1quCQhVX9Ax2jYwwovA
+2011|Bangarang|Skrillex|6VRhkROS2SZHGlp0pxndbJ
+2011|Feel So Close|Calvin Harris|1gihuPhrLraKYrJMAEONyc,6Wtc1K3dvTIEsWU3rSIZXn,7EOYLyD4pP4YJVgoVeKUQ1
+2011|Levels|Avicii|5UqCQaDshqbIk3pkhy4Pjg,5B03nSG8pLE48jh7kmasuL,6dfXwa0dI1sBm4CIePuOYM
+2011|Party Rock Anthem|LMFAO|7mitXLIMCflkhZiD34uEQI,0IkKz2J93C94Ei4BvDop7P,6tS57D4PHqnkbIN2LSIJG2
+2011|Titanium|David Guetta|0lHAMNU8RGiIObScrsRgmP,0TDLuuLlV54CkRRUOahJb4,2dOTkLZFbpNXrhc24CnTFd
+2011|We Found Love|Rihanna|1zv3WFUbZ5vPxFq9I2jAU1,6qn9YLKt13AGvpq9jfO8py,0U10zFw4GlBacOy9VDGfGL
+2012|Clarity|Zedd|60wwxj6Dd9NJlirf84wr2c,0WKDzn96q4kY1Bpd9ExnkX,3Wd1EKFFLy7HZeZF7PEIge
+2012|Don't You Worry Child|Swedish House Mafia|5tALkmrC4bRfrSDLimAzuq,2V65y3PX4DkRhy1djlxd9p,043bfUkTydw0xJ5JjOT91w
+2012|Greyhound|Swedish House Mafia|0VffaI2jwQknRrxpECYHsF
+2012|Harlem Shake|Baauer|01XFgRZfZI7oBagNf1Loml
+2012|I Could Be the One|Avicii
+2012|Latch|Disclosure|51ODNNDZm21HU7wI7cccRr,74CfdrhoXqfbcRsxpbbMNN,5rXxLUuYBd6GkkHSGKd1qL
+2012|One Day / Reckoning Song (Wankelmut Remix)|Asaf Avidan|68rcszAg5pbVaXVvR7LFNh
+2012|Spaceman|Hardwell|3Ki1bFwSTFmZWI7TKu5DNF,1Ca2ELRlvACAeI7xz9c9jR
+2013|Animals|Martin Garrix|7vKfym6hgeJxxyyVpiXBBX,7j9zjqvDt3g5hHUSusUPmG,5q35GiekvBr6oAsCsW8YlR
+2013|Get Lucky|Daft Punk|2Foc5Q5nqNiosCNqttzHof,69kOkLUCkxIZYexIgSG8rq
+2013|Hey Brother|Avicii|4lhqb6JvbHId48OUJGwymk,3zKST4nk4QJE77oLjUZ0Ng,4RXpgGM7A4Hg7cFBoH5KyF
+2013|Jubel|Klingande|27ZhKzjHoE0UUlyMXu0ZFa,2mpsKeLCbdXkwEpZRNi4XD,6INwti4FZM31l0lJDKbpxn
+2013|Tsunami|DVBBS|0vZCG0H9KhtU7K8MEUVAoV,0bxIveXLEDuH8W9fQL9xap
+2013|Turn Down for What|DJ Snake|67awxiNHNyjMXhVgsHuIrs
+2013|Wake Me Up|Avicii|3B0irDyS69y5eAz15xV2Ee,0nrRP2bk19rLc0orkWPQk2,3xNvgP5eZ49TIhcpCe28pu
+2013|White Noise|Disclosure
+2014|Faded|ZHU|3OZ7QMZ5wneoWSCuEj45jt
+2014|Firestone|Kygo|1I8tHoNBFTuoJAlh4hfVVE,365NFpqKShIPDEC6fxnUNp
+2014|Rather Be|Clean Bandit|61dCUoMCg28qEBzrW6htYM,3s4U7OHV7gnj42VV72eSZ6,6o4BYWzrQvfaFmQhm8Zq2v
+2014|Runaway (U & I)|Galantis|46lFttIf5hnUZMGvjK0Wxo,4qABfS1RaGVXdBhj2BQyhO
+2014|Summer|Calvin Harris|6YUTL4dYpB9xZO5qExPf05,7b71WsDLb8gG0cSyDTFAEW
+2014|The Nights|Avicii|0ct6r3EGTcMLPtrXHDvVjc,19GqnCuVdOlSPHp6rHdYR2,5j5gYFCv8Du7NEVll7pbOC
+2014|Tremor|Dimitri Vegas, Martin Garrix, Like Mike|2Ubw4Bs0yzYm4vtPTvtFwQ,2vwSLlS9YDk1rlbkbImV55
+2015|Are You with Me|Lost Frequencies|4255amV4enzl28KAn16rUO,2glGP8kEfACgJdZ86kWxhN,6ZdUGXn6KUWYCMZNA8NhYJ
+2015|Faded|Alan Walker|698ItKASDavgwZ3WjaWjtz,7gHs73wELdeycvS48JfIos,1brwdYwjltrJo7WHpIvbYt
+2015|How Deep Is Your Love|Calvin Harris|4slBllHFZYlpg3IjeX5CBl,22mek4IiqubGD9ctzxc69s
+2015|Lean On|Major Lazer|4WxU1gDVmoH6gstgR0MT78,1Lim1Py7xBgbAkAys3AGAG,4WjH9Bzt3kx7z8kl0awxh4
+2015|Opus|Eric Prydz|3v2oAQomhOcYCPPHafS3KV
+2015|Waiting for Love|Avicii|2P4OICZRVAQcYAV2JReRfj,6nsLzJfvp5OLd4mgqUJkpq
+2015|Where Are Ü Now|Jack Ü|66hayvUbTotekKU3H4ta1f
+2016|Alone|Marshmello|3MEYFivt6bilQ9q9mFWZ4g,12mGwph2YzDIlChtq3EdXP
+2016|Closer|The Chainsmokers|7BKLCZ1jbUBVqRi2FVlTVw,7crMiinWx373rNBZBaVske
+2016|Cold Water|Major Lazer|7zsXy7vlHdItvUSH8EwQss,6xsGllAEwkmF4SSDwdpmMt,6DNtNfH8hXkqOX1sjqmI7p
+2016|Don't Let Me Down|The Chainsmokers|0QsvXIfqM0zZoerQfsI9lm,1i1fxkWeaMmKEB4T7zqbzK
+2016|In the Name of Love|Martin Garrix|23L5CiUhw2jV1OIMwthR3S,04DwTuZ2VBdJCCC5TROn7L
+2016|Let Me Love You|DJ Snake|0lYBSQXN6rCTvUZvg9S0lU,5Qjv35Ja2TDt9CXRRo51hh,3OJG7Q6YeJJogzBv7uLAAk
+2016|Rockabye|Clean Bandit|5knuzwU65gJK7IF5yJsuaW,2hrUO4drrO63i7FYbCLBl2,3fvY2U1AzW0diYF0hnBbKt
+2016|This Is What You Came For|Calvin Harris|2vlDrKpOC0eSTqTDRcbYyw,0azC730Exh71aQlOt9Zj3y
+2017|Cola|CamelPhat|1HrMWH5GUdK6Yi94rbANJA
+2017|Glue|Bicep|2aJDlirz6v2a4HREki98cP,0wQzxQq64FY736IRPxgYj9
+2017|Something Just Like This|The Chainsmokers|6RUKPb4LETWmmr3iAEQktW,1dNIEtp7AY3oDAKCGg2XkH
+2017|Stay|Zedd|6uBhi9gBXWjanegOb2Phh0,0AKy9Gcrl0g3cQynsvlBM6,4HGq8ZzrPOtXxNEXN4XGFu
+2018|FRIENDS|Marshmello|08bNPGLD8AhKpnnERrAc6G,6IQCmIGaOxzjNNcwScETVD,7b1JFWEOfZtN9HGCzvBOir
+2018|Happier|Marshmello|2dpaYNEQHiRxtZbfNsse99,1GuSTVJDtsbY70WV0VT64H,7FBf7WRech1Bhdp9BcylM6
+2018|Jackie Chan|Tiësto|4kWO6O1BUXcZmaxitpVUwp,4vvnuJlgBeNVwq3TNmLMNX,49ziHtycEUnbFQtE8e8slt
+2018|Losing It|FISHER|6ho0GyrWZN3mhi9zVRW7xi,05LvE6ySn6hEcHdAJ7N19z
+2018|One Kiss|Calvin Harris|76dIZzTdrNO15mGBrU3MHi,7ef4DlsgrMEH11cDZd32M6,6Mcd2tlwSiqsnMC85DF4Ns
+2018|The Middle|Zedd|09IStsImFySgyp0pIQdqAc,61kSPL7U1AmuP4By1WXo9x,623TdbJc1yLr8dIepsFV2v
+2019|Lose Control|MEDUZA|7CHi4DtfK4heMlQaudCuHK,2J3JETBGdQdjCOzIRmoeWc,6iO9zQyoHPm0fnBM66LlwA
+2019|Piece of Your Heart|MEDUZA|1DFD5Fotzgn6yYXkYsKiGs,4GXnutk4q9KXJUgkGJcc4I,4M0ezYulsUFJDrKk9d58y6
+2019|Ride It|Regard|2tnVG71enUj33Ic2nFN6kZ
+2019|Roses (Imanbek Remix)|SAINt JHN|24Yi9hE78yPEbZ4kxyoXAI,5f5tMrP3ZZbNtiLIHKOQLS,2Wo6QQD1KMDWeFkkjLqwx5
+2019|SOS|Avicii|2x0RZdkZcD8QRI53XT4GI5,0n2nEtLP3OzDdi12ziIekx,5tkZJZiaeQExZNjCli2CD0
+2019|Turn Me On|Riton|0qaWEvPkts34WF68r8Dzx9
+2020|The Business|Tiësto|6f3Slt0GbA2bPZlz0aIFXN,2QKALbvieihPo40okeVa1v,6N2yutZiLVpqbF1AK8Vxhu
+2021|Cold Heart (PNAU Remix)|Elton John|6JIC3hbC28JZKZ8AlAqX8h,7rglLriMNBPAyuJOMGwi39,6zSpb8dQRaw0M1dK8PBwQz
+2021|Do It to It|Acraze|20on25jryn53hWghthWWW3
+2021|Heartbreak Anthem|Galantis|5K6Ssv4Z3zRvxt0P6EKUAP
+2021|Marea (We've Lost Dancing)|Fred again..|5Z8Dj3LtbyCMiwE86rhg2f
+2021|Where Are You Now|Lost Frequencies|3mfER4ORePHvN35cbZ3dkV,1JzH2IS7bVWpMkNIJqywaB,3uUuGVFu1V7jTQL60S1r8z
+2022|Afraid to Feel|LF SYSTEM|40SBS57su9xLiE1WqkXOVr
+2022|B.O.T.A. (Baddest of Them All)|Eliza Rose|39JofJHEtg8I4fSyo7Imft
+2022|Escape|Kx5|10oKSzRcwbZsog2uq2gb4b
+2022|I'm Good (Blue)|David Guetta|4uUG5RXrOk84mYEfFvj3cK,5ktc8d1y2Gd0ug5OpNm6Ia,1Hpe0TFPOMCqxBAFqenaJ6
+2023|(It Goes Like) Nanana|Peggy Gou|5Hijdt7rmbj9fUJdXEs6Nz
+2023|Baddadan|Chase & Status|2ZWmmrWUgDBcPSLihBMvhg
+2023|Miracle|Calvin Harris|5eTaQYBE1yrActixMAeLcZ
+2023|Padam Padam|Kylie Minogue|44MuEHdlociG8KjhPhOVw5
+2023|Prada|cassö|59NraMJsLaMCVtwXTSia8i
+2023|Rumble|Skrillex|74fmYjFwt9CqEFAh8ybeBD
+2023|Strangers|Kenya Grace|5mjYQaktjmjcMKcUIcqz4s,593knnQN4REEshx8th9zgK
+2024|Move|Adam Port|1BJJbSX6muJVF2AK7uH1x4,0scd3nh27AYTNXo0KHRmsG
+2025|No Broke Boys|Disco Lines|3cZajhyr8LmtPfHZ9296tj
+#techno
+1987|Strings of Life|Rhythim Is Rhythim|0vBg4JYmBIyNgk1R3R0cX6
+1988|Big Fun|Inner City|4PyhlL1vrSvPlhYLdphszr,0iiQCzqzytQsVmlkGjTGB1,7MvLLo4od1Qfv4J6VzLxCK
+1988|Good Life|Inner City|5sJiLlgQKBL81QCTOkoLB5,4FqwB59uy3uBxjCnzrTcxk,6iqo0fuep9lT3SKLATVDdp
+1988|Stakker Humanoid|Humanoid|78zB5GFOUsmkbvnFSiRvlR
+1990|Energy Flash|Joey Beltram|46ddej1ibGIgs58H0wakoK
+1990|LFO|LFO|0BELfOcufjLMZkfPu2p7K5
+1990|The Age of Love|Age of Love
+1991|Anasthasia|T99|5uEjOkEKaOs5BFkGGahSR7
+1991|Charly|The Prodigy|02G5u4AcbGhlfSkHzGCpmN
+1991|Dominator|Human Resource|3LJKvG7zVsmVm16RuHdUla
+1991|Go|Moby|0e8C9dPERvvARURkNOFrrC
+1991|James Brown Is Dead|L.A. Style|0nqrpsS3rhlwec0fPJsSpf
+1992|Acperience 1|Hardfloor|2IQ61J0AFfjnxBm4lQEU0W
+1992|Out of Space|The Prodigy|6cYJBIE9FC1QAoPw5EhdLA
+1992|Poing|Rotterdam Termination Source|48B49Erbsr1D7cVf1V4mbe
+1993|Café del Mar|Energy 52|791WQUn8PePLamJVPgGKZC
+1993|Spastik|Plastikman|553HOkDZQktOEBKvxTBPS1
+1994|Hyper Hyper|Scooter
+1994|No Good (Start the Dance)|The Prodigy|2Jb5Qyy37fdGOTJ6iPYq1y
+1994|Red 2|Dave Clarke
+1995|Born Slippy (Nuxx)|Underworld
+1995|Children|Robert Miles|4wtR6HB3XekEengMX17cpc,7Bg90Jhm3Dhtu7m2YCpo6C
+1995|Flash|Green Velvet|2L9BBx9601VBbqTdVNtvPC
+1995|Higher State of Consciousness|Josh Wink|5jfn6EruW8gJaVM6dnpCQM
+1995|Luv U More|Paul Elstak|2arDfKvgTN1MuLTSQvFUUV
+1995|Rainbow in the Sky|Paul Elstak|2MlqP1HzhitHfFXPXKumdB
+1996|Seven Days and One Week|BBE|6pgpthtAnCsCJt1BTVeeB6
+1996|Sugar Is Sweeter|CJ Bolland|2WmWybw0fYIWWrfyrozvkc
+1997|Crispy Bacon|Laurent Garnier|3PQGdUJ9GTKv0EttfvPlii
+1997|Ecuador|Sash!|3dbIcvveDU2NdfDa4TNHOh
+1997|Meet Her at the Love Parade|Da Hool|3z5fPVImx59TSttFEDZbFJ
+1998|How Much Is the Fish?|Scooter|31JhTEAWmmhZIZTm40pQZr,3hmEg6BPC7g2hiFUPjM7Vf
+1999|Carte Blanche|Veracocha|6CnH0byUiycJFvXvAuNBU4
+1999|Communication|Mario Più|5StVCQcUF5TVptGKQ47cPW
+1999|Kernkraft 400|Zombie Nation|6PUzxtIHkv346yP89NzP9X
+1999|Knights of the Jaguar|DJ Rolando|0M3XpICYg2V32PIlh4EafH,3xxARypr8NdEMesYUHSsGK
+1999|Saltwater|Chicane|05c4AAJKIulqI8vQQ41Rch
+1999|Sandstorm|Darude|6Sy9BUbgFse0n0LPA5lwy5,3dxDj8pDPlIHCIrUPXuCeG,4BSvTEX3hAVy9p2DYxixQb
+1999|Silence (DJ Tiësto Remix)|Delerium|7tU5JvCfG0t3PHG7mchPjv
+2000|Komodo|Mauro Picotto|61atdjQA36XqmQ4D4Fp2L6
+2000|The Man with the Red Face|Laurent Garnier|0Yi1kEuM8fsJsj7EQg84GF
+2001|La Rock 01|Vitalic|3V0hacSJj9idqFmeEKCGH3
+2002|The Logical Song|Scooter|0OpsdOxCH5frtDmBNRQDEF,7cR6SJQLubZTtIrAgteiec,6ACG1I3qXRpnkIKLVzy4Ww
+2003|Maria (I Like It Loud)|Scooter
+2003|Traffic|Tiësto|2LzEuRdNWNiHdGI1m5ALc5
+2004|Adagio for Strings|Tiësto|6TnnyFi6wLxV74NFpgNX0r
+2004|Raise Your Fist|Angerfist|6DuXNe14wTzP0GGa2mWsml
+2006|Exceeder|Mason|7KUsZg51ktiV77dhS03IME
+2006|Yeah Yeah|Bodyrox|4HVGC52IogHANcKFA0QYiT
+2007|FTS|Showtek|2dglR5ZrKa4rGk6a2zsDKh
+2008|Sky and Sand|Paul Kalkbrenner|4IsHMzDbRE8q5Z4ALsQj3o,6rkmnxSgPIYrC4fUd9WASP
+2009|A New Error|Moderat|1fmoCZ6mtMiqA5GHWPcZz9
+2009|Heads Will Roll (A-Trak Remix)|Yeah Yeah Yeahs|4FRqM1mahmNdLOT9OQOr8q,7ch89fdAaK52QYF5QKUUab,5UFr6YU5nIp1ra63Yusbp7
+2012|Imaginary|Brennan Heart|2TgDK4TC5KsywTYafAE4Gd,2kkh8Z3tlBDY8jhT4bWrC6
+2013|Pursuit|Gesaffelstein|2jJIxT6WAIVWzDo3Ou53Q0
+2018|Your Mind|Adam Beyer|1WsHKAuN9vDthcmimdqqaY,2zDCZ8jY4kjuUZbVROHaZj
+2019|Hypnotized|Amelie Lens|5tAibs5r7Gidd8jlLEPa2T
+2020|Higher|Amelie Lens|2uQWi34NKPHpka4ldYrki4
+2020|Himmelreich|KlangKuenstler|727wYwHcq5pXeN9GNyWJUk
+2020|Sgadi Li Mi|Charlotte de Witte|5uGAsQOyfMih2F9Zk8TkYH
+2021|Doppler|Charlotte de Witte|0TtgKq96j4bpE5UQUDXrwH
+2021|Raver's Heart|Amelie Lens & AIROD|5l8VA4LS2FUfqavQVgaaxO
+2021|The Age of Love (Charlotte de Witte & Enrico Sangiuliano Remix)|Age of Love|6X6Ow0iioCrYQSK1QDHQbC,6R84ZlQF7gGkPB6o3GLZXB
+2022|In My Mind|Amelie Lens|5UAtcDuXrfjU2jUtnEtYMZ
+2023|Call Me|Marlon Hoffstadt|4iqtDvbICWuBERMTz9cz41
+2023|Die Welt Brennt|KlangKuenstler|7oAM2GxHCTKTLU3gXvkuuj
+2023|Feel It|Amelie Lens|46X06WrqGsHB4H3lcUVXx6
+2023|High Street|Charlotte de Witte|6VkPoFBkEoUHiUjtas2vae
+2023|I Got You|Marlon Hoffstadt|2FAik0wCT2bEcXMeYhoTkj
+2023|It's That Time|Marlon Hoffstadt|5fF9T9SMqBKUvT06cn7kBR
+2023|Mein Wille|KlangKuenstler|6X7kFQAv7hTVh8hbmkL5ki
+2023|Overdrive|Charlotte de Witte|5NW5U1T845XTEVkjIFqLkW
+2023|You and Me|Amelie Lens|1kPpH3kiyqYbe0dngvauGT
+2024|Because They Want Our Seat|Sara Landry|3vWMoksXGeMuK9e9il6sKC
+2024|Heaven|Sara Landry & Alt8|3IPwEPrY3LG3KGUPnWKRBB
+2024|Play With Me|Sara Landry & Shlømo
+2024|Pressure|Sara Landry|27WMBuYtH9Jwch9rUVhaij
+2024|Roar|Charlotte de Witte|1FubT3w22RMHC3vreAL7cH
+2024|We Want More|Marlon Hoffstadt|786iTk3rxpLP4HLnRzZBCw
+2025|One Mind|Amelie Lens & Charlotte de Witte|2Y2Ydnk6XPTe4IpOTNs5Xh
+2025|Serenity|Amelie Lens|3cgrymk2BMWQQR1flg9q6n
+2026|Angel Dust|Sara Landry & Alex Farell|0PSrRU6sH2eDW4b0feGhT5
+2026|Awakening|Sara Landry|4DyVcvjsGGOOeiU4DkcIky
+2026|I Bring My Gun to the Function|Brutalismus 3000|5WbwNHIPpDtjNETV6xRuDS
+2026|Shake That|Sara Landry|7geljkVdVoFsbnIZZXLvXT
+#ita
+1970|Fiori rosa fiori di pesco|Lucio Battisti|51Z0G9wCaGl2pcBISoJu9x
+1971|4 marzo 1943|Lucio Dalla
+1971|La canzone del sole|Lucio Battisti|5XAGVMePJNaXHcdRN578Xi
+1972|I giardini di marzo|Lucio Battisti|5odtVIhEujejNnxSJCgpCa
+1972|Il mio canto libero|Lucio Battisti|2SvXqxiG2ntfkEWvuABT7u
+1972|Piazza Grande|Lucio Dalla|7oMi6ydcI76S596jHa6yqF
+1974|E tu|Claudio Baglioni|7GrkHS3TW3AlcIqpi6LSRw
+1975|Rimmel|Francesco De Gregori|515XcapFOMtOOiGU31UqNp,58XVnYZMYJHwxx3Oy9zEHX
+1975|Sabato pomeriggio|Claudio Baglioni|1DCs8HtMT2fcUZeal8ZB67
+1976|Ancora tu|Lucio Battisti|5vghFB2WeXjQaF8FtMDJja
+1977|Figli delle stelle|Alan Sorrenti
+1977|Solo tu|Matia Bazar|4X8Inh1pfQHQsrcoNLm7tC
+1977|Ti amo|Umberto Tozzi|29WWD2tGP2LcVl6zWDPaxI
+1978|Generale|Francesco De Gregori|6hwawJtSqgzNfYfLfqTv2p
+1978|Pensiero stupendo|Patty Pravo|5P2sVkO2mhgeDicQc1btfj
+1978|Triangolo|Renato Zero|7GTeLC0Luk2RgtFE6CpYSo
+1978|Una donna per amico|Lucio Battisti|2ogYCPCKE10ZHzckKBIF6d
+1979|Albachiara|Vasco Rossi|5xBZz1dSUm1gMjl3UravF1
+1979|Gloria|Umberto Tozzi|5ljF6KFXsUShOeZYc7iWMR
+1979|L'anno che verrà|Lucio Dalla|2buPtPaKomtwoT8YvxO13f
+1979|Tu sei l'unica donna per me|Alan Sorrenti|0jT3t2hWeQe7ZM4cVJTQmI
+1980|Futura|Lucio Dalla|5ara7YRzxZ27IwmPWEoNkr
+1980|Il tempo se ne va|Adriano Celentano|67SvGuCeo8ApQyOPdYFM4Q
+1981|Bandiera bianca|Franco Battiato
+1981|Centro di gravità permanente|Franco Battiato
+1981|Maledetta primavera|Loretta Goggi|3U4yZniE7s9tDA037nUG2r
+1981|Sarà perché ti amo|Ricchi e Poveri|6lK2xptPzLPmvpE29U4mDH,6OMjtuz1sYVsHpdeZPUR1n
+1982|Bravi ragazzi|Miguel Bosé|5L4U3XOgp8QUG5bSRtTm2y
+1982|Felicità|Al Bano & Romina Power|7sXTcibuNYugjjYNfgf2kY
+1982|Un'estate al mare|Giuni Russo|2I4OTadgcGCUOTRmMNPZMn
+1983|Bollicine|Vasco Rossi|1R3dWMsnDPt9TMQaMzMUBS
+1983|I Like Chopin|Gazebo|2FHnN5ELL83TGbtXMDzoiJ
+1983|L'italiano|Toto Cutugno|2S7RApTsKT0CtYojYq2cKz
+1983|La donna cannone|Francesco De Gregori|43DfCA56NWrGsGShX6IarE
+1983|Vamos a la playa|Righeira|5bLrBRYR92X7CddgbVhUqc
+1983|Vita spericolata|Vasco Rossi|5zd9EXZujflINL16eUHgqo
+1984|Fotoromanza|Gianna Nannini
+1984|Terra promessa|Eros Ramazzotti|7bcHU50mENL3al5DhEJc7J
+1985|L'estate sta finendo|Righeira|2ZgIpoW01dJhpHwkOCgV2d
+1985|Una storia importante|Eros Ramazzotti|17v4BXFKtbYmJFPqBgpGla
+1986|Adesso tu|Eros Ramazzotti|2gq6d9KkrE4RLkjWa3TMVu
+1986|Bello e impossibile|Gianna Nannini
+1986|Caruso|Lucio Dalla|6HYm04mKq02OtLMf6sGEFR
+1987|Quello che le donne non dicono|Fiorella Mannoia|0O7KQqwVlMvptBVJMbzCHv
+1987|Si può dare di più|Morandi, Ruggeri, Tozzi|73b9QJlomGNQ0AY5c49exx
+1988|Gimme Five|Jovanotti
+1989|Liberi liberi|Vasco Rossi
+1989|Ti lascerò|Anna Oxa e Fausto Leali|4uLk2v3fdioKhlV8aPGvsO
+1990|Attenti al lupo|Lucio Dalla|4lJpy10HgdXwVmetgwjGkH
+1990|Se bastasse una canzone|Eros Ramazzotti|7dp45uA0Ws4TadWaMwdIRw
+1990|Un'estate italiana|Edoardo Bennato e Gianna Nannini|5QxlNfA8jGDjAegmpECZIp
+1992|Hanno ucciso l'Uomo Ragno|883|5aowfqA6aFjK1FScZmg4pN
+1993|Gli spari sopra|Vasco Rossi
+1993|La solitudine|Laura Pausini|5bxQHscWvyaQbm37igKP4K
+1993|Nord sud ovest est|883|7F54orEV7IMKtKG5X9Ig9y
+1993|Sei un mito|883|5kvnLMBzHnYwdWoYAqEXFg
+1994|Strani amori|Laura Pausini|4gXSgEQeLRwCmpa6foSspX
+1995|Certe notti|Ligabue|5gTuH5Jl8PVUitsFzFslWu
+1995|Come saprei|Giorgia|1mJQoOICr4UlV6nG3EI4NN
+1995|Con te partirò|Andrea Bocelli|7zrpoAJte9o12TzawqgdD0
+1995|Gli anni|883|74CjS2xMK4KLnniXzFB9GI
+1995|L'ombelico del mondo|Jovanotti
+1996|La terra dei cachi|Elio e le Storie Tese|6XYtlcmlG9rnVaRBTuIXOe
+1996|Più bella cosa|Eros Ramazzotti|0KligwQn4Iy344p2Q5m6k6
+1996|Sally|Vasco Rossi
+1997|Bella|Jovanotti
+1997|La regola dell'amico|883|2ITCAQv2kjkynej77nx15r
+1997|Laura non c'è|Nek|7anRsNjcOSrNYf2FjYopCH
+1998|Vento d'estate|Max Gazzè e Niccolò Fabi
+1999|50 Special|Lùnapop
+1999|Per te|Jovanotti
+1999|Qualcosa di grande|Lùnapop
+1999|Una musica può fare|Max Gazzè
+2000|Due destini|Tiromancino
+2000|La tua ragazza sempre|Irene Grandi|4G1RXy14oaOgO5HJENuC9Z
+2000|Tutti i miei sbagli|Subsonica
+2000|Vamos a bailar (Esta vida nueva)|Paola & Chiara|29cDz9LLpr0qOur3ZkhNsg
+2001|Luce (tramonti a nord est)|Elisa
+2001|Siamo soli|Vasco Rossi
+2001|Tre parole|Valeria Rossi|48vK9sPZr5M8nJse6gjZ82
+2001|Xdono|Tiziano Ferro|3h0v8BiwP1qzlCX7TXrsDF
+2002|Salirò|Daniele Silvestri|7rbqd5c7Fg1CdLqQRab4YO
+2003|Gocce di memoria|Giorgia|1qGUCfrYav01b8sokQsL3T
+2003|Sere nere|Tiziano Ferro|4Ovy5UkvkweOluGd9hoKsR
+2003|Shpalman®|Elio e le Storie Tese|7bI0Ch48lipdB5JSrVYiys
+2004|Buoni o cattivi|Vasco Rossi
+2005|Estate|Negramaro
+2005|I bambini fanno "ooh..."|Povia|6zsmGPHXxFrCCwZLrTpMmx
+2005|Mentre tutto scorre|Negramaro
+2006|Svegliarsi la mattina|Zero Assoluto|0FhpzL0BoqEYsT6k2Wb9AV
+2006|Ti scatterò una foto|Tiziano Ferro|2IDNV0ttledZreT0JtzFMp
+2007|Parlami d'amore|Negramaro
+2008|A te|Jovanotti
+2008|Il mondo che vorrei|Vasco Rossi
+2008|Non ti scordar mai di me|Giusy Ferreri|5dWDWnIlasGDHFqTkfsWrm
+2009|Sincerità|Arisa|1X663aLAmIr9p42beYWl2s
+2010|Baciami ancora|Jovanotti
+2010|Per tutte le volte che...|Valerio Scanu
+2011|Chiamami ancora amore|Roberto Vecchioni
+2011|Il più grande spettacolo dopo il Big Bang|Jovanotti
+2012|Non è l'inferno|Emma|5H2UM6wRP1rc20PCB1dmO5
+2013|L'essenziale|Marco Mengoni|5klQSk2bLb0U3vnvGJUZf4
+2014|Controvento|Arisa|00JbznfNVCiSSqLXI7wd5B
+2014|Guerriero|Marco Mengoni|6aPoZYg0xztgyErzcLoAyO
+2014|Logico #1|Cesare Cremonini|6ge52uv7YqtMFsGqYXhu3M
+2015|Grande amore|Il Volo|4hWQaCHO3k3bTYi8AozKTE
+2015|Maria Salvador|J-AX|2g4qZQiGxtSIpaTUcq95Qw
+2015|Roma-Bangkok|Baby K|3KoUTYSRCUgleIybRyoC8C
+2016|Andiamo a comandare|Fabio Rovazzi|2FSEIUUQCopkIyBKps8A0E
+2016|Completamente|Thegiornalisti|7sh95K3HXkne9mVYDOIRWs
+2016|Nessun grado di separazione|Francesca Michielin|6WPDJLHlR2fFXNaRKq0jqm
+2016|Tutto molto interessante|Fabio Rovazzi|5lyTvBqxtjyPray48fCWgj
+2016|Vorrei ma non posto|J-AX & Fedez|3SGYnEhg1vUHVlGnGdS6ed
+2017|L'esercito del selfie|Takagi & Ketra|28I8isBTQdyl3LTtAAQofp
+2017|Occidentali's Karma|Francesco Gabbani|1SUKJk2NLnZ8mNlDPT8EqM
+2017|Riccione|Thegiornalisti|6RiprjTTheMrJ2ypJxz3H4
+2017|Senza pagare|J-AX & Fedez|5IcOtm7SKl3gZYsc0rKhG6
+2017|Tra le granite e le granate|Francesco Gabbani|1qvYzD7EOZCPL7eFx23ML2
+2018|Amore e capoeira|Takagi & Ketra|5Vwqy3CS2aCB6jcgm1qWfk
+2018|Felicità puttana|Thegiornalisti|695AOnYHYnvHIMaTNKjkA5
+2018|Italiana|J-AX & Fedez|0ptaq4BSl6jrXfGyLzJjYE
+2018|Nera|Irama|6Lc0La3OwOmAouQjbID4uX
+2018|Non mi avete fatto niente|Ermal Meta e Fabrizio Moro|1oMYET9xQB8XpxwTt2c5Dz
+2018|Torna a casa|Måneskin|3590AAEoqH50z4UmhMIY85
+2018|Una vita in vacanza|Lo Stato Sociale
+2019|Jambo|Takagi & Ketra|4H5arInh2BLVz94mIibTrv
+2019|Rolls Royce|Achille Lauro|6RrHjDbTT8ibYqSBsZbmRA
+2019|Soldi|Mahmood|2dxky69jKzbtUfA3Hl8Nuo
+2020|A un passo dalla luna|Rocco Hunt|3YNcQUeVOpM3SDmwBeGfMK
+2020|Fai rumore|Diodato|5OaBhC8NjdqDhHF9I6r9lS
+2020|Karaoke|Boomdabash|5uuusNkbJcgvUkPze6eQk0
+2020|Me ne frego|Achille Lauro|0h4ul0Jzc9p1Velq08gAbH
+2020|Ringo Starr|Pinguini Tattici Nucleari|5yfE6GXTuJaAlepKoE0wJE
+2020|Viceversa|Francesco Gabbani|30dke5FBGFpC1mcIz4RJnA
+2021|Malibu|Sangiovanni
+2021|Mi fai impazzire|BLANCO
+2021|Mille|Fedez, Achille Lauro, Orietta Berti|6qdMhG7pRFi0csRlFGvLE4
+2021|Musica leggerissima|Colapesce Dimartino|4LAWJfQbfeMrlX0ShqhC2a
+2021|Notti in bianco|BLANCO
+2021|Un bacio all'improvviso|Rocco Hunt|6MC6SFvG37JHoqioFzy2vz
+2021|Voce|Madame
+2021|Zitti e buoni|Måneskin|776AftMmFFAWUIEAb3lHhw
+2022|Bellissima|Annalisa|39jxR2xnmcBbkdPX9oNzsI
+2022|Brividi|Mahmood & BLANCO
+2022|Ciao ciao|La Rappresentante di Lista|4nY63p14MsBDJXRRbhFpas
+2022|Dove si balla|Dargen D'Amico
+2022|Farfalle|Sangiovanni
+2022|Giovani wannabe|Pinguini Tattici Nucleari|7iLuBTHJSXM2HalKHFqEEy
+2022|La dolce vita|Fedez, Tananai, Mara Sattei|0I0b7uTFfHhBz5bMkSDouF
+2023|Disco Paradise|Fedez, Annalisa, Articolo 31|6VOoSi7mgFrKCeymxG6wKB
+2023|Due vite|Marco Mengoni|4eI0ncpnZuv4A3ssTJRSDY
+2023|Italodisco|The Kolors|3QAU2pj4LUKf7yaTgANlQV
+2023|Mon amour|Annalisa|4qx89c79cx9Q1DvClaLTOZ
+2023|Supereroi|Mr.Rain|1nND6VDerwJxLaUwVVCp28
+2023|Tango|Tananai
+2024|La noia|Angelina Mango|49R1F3rIdSzuPk7AcHi6d1,3nuIiyDd0pDiD5tIqccFA5
+2024|Sesso e samba|Tony Effe|2Q4Z2js0C6DDUVc7GuLGdF,2rMhztfOqEt00j47vpCfKl,2ljA7TjCL9U0UO7P9alF0B
+2024|Sinceramente|Annalisa|2O7jON0xYyTaSkWj9wZXCJ,60QN1JrgYM7jcfW8pdQFqT
+2024|Tuta gold|Mahmood|654Jxp6rUFgPckixlIusRJ,371l4ekF9cDC2D5WuuabU6
+2024|Un ragazzo una ragazza|The Kolors|60NDVF7fFIq13aO9rIN80c
+2025|Balorda nostalgia|Olly|5pNm9cYzWaAtoihxILG3cw,0ZmhDgy5eWjdLOQFEEe3bm
+2025|Battito|Fedez|6bfy5e5jWNcNSFAJzsMPED
+2025|Incoscienti giovani|Achille Lauro|25VdEndwyUDs0DbpfCMfKD,3l4KzIHsh002W3evllH3EF
+2025|La cura per me|Giorgia|5tOBPD3zL9kWpeELqkzwJC
+2025|Tu con chi fai l'amore|The Kolors|06ZV0oxrmuVf6rThhGtxxy
+2025|Volevo essere un duro|Lucio Corsi|5sFbAYktReH4AJbATsGAw8,34EclK5pWi2OqUz5cDm2X2
+2026|Che fastidio!|Ditonellapiaga|1k3pzheXrbtHgvvOsQeMkU
+2026|La testa gira|Fred De Palma, Anitta, Emis Killa|5k5scIRaBAJStJF1xWCqgc
+2026|Male necessario|Fedez & Marco Masini|4kK4uxstY0lTdun71200Al
+2026|Ossessione|Samurai Jay
+2026|Per sempre sì|Sal Da Vinci|5W1mx7Oeg2HxmASrth1nTt
+2026|Poesie clandestine|LDA & Aka7even|730yruXTNk2KvXdbCNzXpR
+2026|Stupida sfortuna|Fulminacci|2yzOkthIypp8Lwkww7LZjY
+2026|Tu mi piaci tanto|Sayf|1ByC6cNyFHMIrqTDVf8Urf
+#rapit
+1991|Fight da faida|Frankie hi-nrg mc|0nm1oTKwUhXyQ9by2NMMf2
+1994|Cani sciolti|Sangue Misto|2og9O9TKaWIct797CPHsg0
+1994|Lo straniero|Sangue Misto|6ne3ofJbU2NZQCrzvZPaEh
+1994|Ohi Maria|Articolo 31|3avkVCwQF0tdgHO5f8t8xj
+1994|Serenata rap|Jovanotti
+1994|SxM|Sangue Misto|7DwvuV43eudMHxYLKCBeqP
+1996|Aspettando il sole|Neffa
+1996|Il funkytarro|Articolo 31|0ICaBpQmzSuxFRY0uKLJz0
+1996|Tranqi Funky|Articolo 31|2ttUbhePgGQQKAe5vxQVG4
+1997|Quelli che benpensano|Frankie hi-nrg mc|0ekMehNXQgeMJXfCPrlTTf
+1998|La fidanzata|Articolo 31|2X2Ioo4yT1WUszQKzOlkga
+1999|Il cielo su Roma|Colle der Fomento|3RoqLs6Yg8BZmPQY5V3RhQ
+2001|La mia signorina|Neffa
+2002|Domani smetto|Articolo 31|0KZAKLIWnePIbxopk4d4HM
+2003|Fuori dal tunnel|Caparezza|4ZURDRMhL4AKlKMJbouGyM,09Uv1EnxHHFIs6FWbHDtMm
+2003|Il secondo secondo me|Caparezza
+2003|La stanza dei fantasmi|Club Dogo|6EeQdG2ZlQAEYACOSqZjbD
+2003|Vengo dalla Luna|Caparezza
+2006|Applausi per Fibra|Fabri Fibra
+2006|La mia parte intollerante|Caparezza
+2006|Mal di stomaco|Fabri Fibra
+2006|S.N.O.B.|J-AX|1Us0lutSR2iIoNaU48q8tJ
+2007|Bugiardo|Fabri Fibra
+2008|Badabum cha cha|Marracash
+2008|Eroe (storia di Luigi delle Bicocche)|Caparezza
+2008|Vieni a ballare in Puglia|Caparezza
+2009|Chi vuole essere Fabri Fibra?|Fabri Fibra
+2009|Deca Dance|J-AX|0I4hdXZ9jZOiuZxkC4AMYa
+2009|La fine|Nesli|6X0cgwG3HqF14PdHjK4bNu
+2010|Spacco tutto|Club Dogo
+2010|Tranne te|Fabri Fibra
+2010|Vip in Trip|Fabri Fibra
+2011|Goodbye Malinconia|Caparezza
+2011|King del rap|Marracash
+2011|Non siete Stato voi|Caparezza
+2012|Chissenefrega (in discoteca)|Club Dogo
+2012|P.E.S.|Club Dogo
+2012|Parole di ghiaccio|Emis Killa|1mItEeAlTepKfWUOpu8h6b
+2013|'O vient'|Clementino
+2013|Alfonso Signorini (eroe nazionale)|Fedez|4pJK3wv0sGPRXJlUmNLdhL
+2013|Brivido|Guè
+2013|Cigno nero|Fedez|4a4w6qgxPpksaIXFt3FNeM
+2013|Pronti, partenza, via!|Fabri Fibra
+2013|Russell Crowe|Salmo|6PmqCw22rKTF2sFZhghyIS
+2014|21 grammi|Fedez|2qds5kVhYxw1lvnMJcCk8j
+2014|Fragili|Club Dogo
+2014|L'amore eternit|Fedez|2vAzyP21f777MdZNcyt6yt
+2014|Magnifico|Fedez|3DmjHN1btW4dRtgwm7FdO2
+2014|Maracanã|Emis Killa|2ZvUVfOeB4BzlUmGDBCjH6
+2014|Nu juorno buono|Rocco Hunt|7xVOIwJr7bYqxipSpZSTY4
+2014|Weekend|Club Dogo
+2015|Ciny|Sfera Ebbasta
+2015|Come Vasco|Fabri Fibra
+2015|Il bello d'esser brutti|J-AX|3i9Xk6dQsgM5lJJwKOH8PW
+2015|Interstellar|Guè
+2015|XDVR|Sfera Ebbasta
+2016|1984|Salmo|0OU4v07h5oT26f4zmxzddH
+2016|BRNBQ|Sfera Ebbasta|7FRGklIgBTWeqqy4QyFFF6
+2016|Figli di papà|Sfera Ebbasta|0X9tZPTijGk3YfqFK6Jbal
+2016|Ninna nanna|Ghali|3mUTbkV7xoVpoc4BWrGtlG
+2016|Nulla accade|Marracash & Guè|5Rlcx4jMCAiiWd56e7VEZ5
+2016|Sportswear|Dark Polo Gang
+2016|Wily Wily|Ghali|0TEQVoTu18T3IW0bbmzmeS
+2017|Faccio un casino|Coez|4cIkZCQyh6tYQDDr8D8GpB
+2017|Fenomeno|Fabri Fibra
+2017|Giovane fuoriclasse|Capo Plaza|4f7xpneUOcob0RoRyae6ax
+2017|Habibi|Ghali|2dyQYsU8cJLSGpVsbOy0CO
+2017|Happy Days|Ghali|4JBv9f2U2hDMlO6kwbzXaw
+2017|La musica non c'è|Coez|7MMJa7cjMadOSR6CFWvB1x
+2017|Pamplona|Fabri Fibra
+2017|Perdonami|Salmo|4Yr7z1MFiI2D3QnldF107i
+2017|Stavo pensando a te|Fabri Fibra
+2017|Ti fa stare bene|Caparezza
+2017|Tran Tran|Sfera Ebbasta
+2018|90MIN|Salmo|3Ls9yKzshQye18Tx2AvOb6
+2018|British|Dark Polo Gang
+2018|Cambiare adesso|Dark Polo Gang
+2018|Cara Italia|Ghali|3atDsUhlUgDlQQrI0XFh7I
+2018|Cupido|Sfera Ebbasta
+2018|Il cielo nella stanza|Salmo|2fkVZYFv9hOejIsLzZy8ad
+2018|Non cambierò mai|Capo Plaza|1PB00xFcBdahfUcJIkB8wG
+2018|P Secondigliano|Geolier|1mnEdOTC5DoUrKjzNrnfCP
+2018|Peace & Love|Sfera Ebbasta & Ghali
+2018|Rockstar|Sfera Ebbasta
+2018|Serpenti a sonagli|Sfera Ebbasta|58QylZ1gN0HbU0LxGQ8Eqm
+2018|Thoiry (Remix)|Achille Lauro|3Ej69N6aHGfSi4ERhwHRO8
+2019|7 miliardi|Massimo Pericolo|3r2tnITVum2KF1vLG7cXGa
+2019|Blu|Rkomi
+2019|Bravi a cadere - I polmoni|Marracash|5eSC7faDYHxnklPjcxZjD6,4SpV49wwekArulAVjEez3i
+2019|Calipso|Charlie Charles|45zJRuzK9e6AO527NOW7Fy
+2019|Crudelia - I nervi|Marracash
+2019|Gigolò|Lazza|4KilYheWwxakB1L43ECTeP
+2019|Ho paura di uscire|Machete, Salmo, Lazza|0nFCpnM7nistUWXRZpzOWM
+2019|Mademoiselle|Sfera Ebbasta|2aPnpV1hT7l3eP10uSGK6c
+2019|Netflix|Lazza
+2019|Sabbie d'oro|Massimo Pericolo|6bGYYQWKtTnvG1tbn9F52T
+2019|Sciccherie|Madame
+2019|Yoshi|Machete, Dani Faiv, tha Supreme, Fabri Fibra|3Hh0ZcGIqIkSiJVZGLcVLx
+2019|blun7 a swishland|tha Supreme|0oR0Wr9N52K1vbAOuGvMJz
+2019|fuck 3x|tha Supreme|5YxP1CkunbhUQVvctFOHa7
+2019|m8nstar|tha Supreme|5Aw0QmDZJZID69ZcTvEzXI
+2019|oh 9od|tha Supreme|5Qy9jtZdxUnFXmgPp3u5VZ
+2019|È sempre bello|Coez|18LXrvm337xqvFxpaB9Puj
+2020|Auto blu|Shiva|5swpvba5YLqVDy1nbzUdog
+2020|Baby|Sfera Ebbasta
+2020|Bando|ANNA
+2020|Boogieman|Ghali|13Hb5D3FgRUz4IA44Z7WNW
+2020|Bottiglie privè|Sfera Ebbasta
+2020|Chico|Guè
+2020|Dorado|Mahmood
+2020|Good Times|Ghali|3vgclHni3T3qu7ZXz8idsk
+2020|Hollywood|Sfera Ebbasta
+2020|M' manc|Shablo, Geolier, Sfera Ebbasta
+2020|Superclassico|Ernia
+2021|Crazy Love|Marracash
+2021|Mollami pt. 2|Guè
+2021|Partire da te|Rkomi
+2021|kumite|Salmo|6yaNNYWPjkWHbh1jADEyJO
+2021|∞ LOVE|Marracash
+2022|5 gocce|Irama & Rkomi|3z0GeNGWyVduziP1cQ0mFN
+2022|Bella fregatura|Ernia
+2022|Buonanotte|Ernia
+2022|Chiagne|Geolier|4midGjEpVz0mYkIdQMFX3l
+2022|Insuperabile|Rkomi
+2022|Molotov|Lazza
+2022|Ouv3rture|Lazza
+2022|Panico|Lazza
+2022|Propaganda|Fabri Fibra
+2022|okk@pp@|thasup|7zJed3rkONaRKANBROr7Zr
+2022|s!r!|thasup|3gUzi41YOt3VExeyHSLsMj
+2023|15 piani|Sfera Ebbasta|05wb6MEyJeG2z1MVCIXxC8
+2023|Cenere|Lazza|0mHC3BK9vFGoEU0EcGPWRZ
+2023|Come vuoi|Geolier|5x9LonDyHxGUO2VzfHJHLE
+2023|G63|Sfera Ebbasta|0lqGKcPzUX4RO4PYysoLes
+2023|X caso|Geolier|2E32Pv8w20r6ZH4oFecxOf
+2024|100 messaggi|Lazza|5bXgMzxuNymWhpwkgvYn4O,2R7o6Y8x8aZtOqo4QXKBlm,2l4NKSQbBA3sV0nxpNjSkj
+2024|30° C|ANNA|5eyL6waluu7hXrRrWewBFU,19DHPlTC2gx1j4jrFzNbwL
+2024|BBE|ANNA|0PnIaRhEUne93rWxeHgV70,4I2SWtTgB08SICbqN6983B
+2024|Casa mia|Ghali|4cWrKV5SN7AknqPy4ryBDG
+2024|Denaro|Kid Yugi|2SEAbXqFtdTwkzgAb5Ci80
+2024|El Pibe de Oro|Geolier|2bkz0YDgPTNOto5OhskjbS,69VAE3LA7jn5rGAsdflMOS
+2024|Eva|Kid Yugi|29nqe5lhK8JmNcVXum7UuA
+2024|I p' me, tu p' te|Geolier|3j1453KrdHjw7y4gnBj7nF,7BeZyW4hVjeCocSLwDrCME
+2024|Lei|Marracash|2DkiFEQ1ihXcYKaIRsfGFp
+2024|Lilith|Kid Yugi|6YB8rH5Lr340A4ps8eV7hw
+2023|Vetri neri|AVA, ANNA, Capo Plaza|1K9qAxGT4cWUicf2OezSen
+2024|È finita la pace|Marracash|6hBvXhUosokAqnc701pVE1
+2025|Désolée|ANNA
+2025|Fellini|Ernia & Kid Yugi
+2025|Neon|Sfera Ebbasta & Shiva|0jkAr7eZsvWDLYiQCfaxak
+2025|Per te|Ernia
+2026|2 giorni di fila|Geolier, Sfera Ebbasta, ANNA
+2026|Babyface|Shiva & Kid Yugi|5LN0gLSxSEaigog3VjCci3
+2026|Bad Bad Bad|Shiva & Geolier|1WitbPTd3SjoUJOWobxzVF
+2026|Canzone d'amore|Geolier|4y6dL9H2C3XKnGSVzeEq5D
+2026|Obsessed|Shiva & ANNA|3CaLAEZ5u8PEiylYQVIv10
+2026|Olè|Geolier & Kid Yugi|75XLzgEFT208wyHY9GKDGy
+</script>
+<script>
+{
+const $=document.getElementById('app'),KEY='annata1',
+esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
+G={pop:'Pop',rock:'Rock e metal',rap:'Rap americano',rapit:'Rap italiano',ita:'Pop e rock italiano',edm:'Dance ed elettronica',techno:'Techno, hard e trance',latin:'Latin',soul:'Soul, funk, reggae'},
+COL={7:'#ffb52e',8:'#ff9ccb',9:'#6fd0f5',0:'#9be3b0',1:'#c9b3ff',2:'#fff3c4'},
+MODE={cl:['Classica','Metti le canzoni in ordine nella tua linea del tempo.'],tris:['Tris','Tutti indovinano titolo, artista e anno.'],bingo:['Bingo','Riempi la cartella con le caselle giuste per ogni canzone.']},
+SEC={cl:15,tris:40,bingo:15};
+// carte imprevisto: nome e testo per ogni modalita' in cui valgono
+const EV={
+doppia:['Doppio',{cl:'Chi gioca, se indovina, riceve anche una seconda carta.',tris:'In questa canzone tutti i punti valgono doppio.',bingo:'Chi indovina segna anche un\'altra casella a caso.'}],
+ruba:['Furto',{cl:'Chi gioca, se indovina, ruba una carta all\'avversario che ne ha di più.',tris:'Chi fa più punti da solo ruba 2 punti al primo in classifica.'}],
+rischio:['Rischio',{cl:'Chi gioca, se sbaglia, perde una delle sue carte.',tris:'Chi resta a zero perde 2 punti.',bingo:'Chi sbaglia perde una casella già segnata.'}],
+canta:['Karaoke',{cl:'Tutti cantano il ritornello. Il più bravo, votato da voi, prende 1 gettone.',tris:'Tutti cantano il ritornello. Il più bravo, votato da voi, prende 2 punti.',bingo:'Tutti cantano il ritornello. Il più bravo, votato da voi, segna una casella a caso.'}],
+lampo:['Lampo',{cl:'Hai solo 15 secondi per scegliere la posizione.',tris:'Ogni giocatore ha solo 40 secondi per rispondere.',bingo:'Ogni giocatore ha solo 15 secondi per scegliere.'}],
+pioggia:['Pioggia di gettoni',{cl:'Tutti ricevono subito 1 gettone, fino a 5.'}],
+scambio:['Cambio cartella',{bingo:'Ognuno passa la sua cartella al giocatore dopo. È già fatto!'}]};
+const TOP=window.self===window.top;
+const SONGS=[],TID={}; // TID: codici del brano su Spotify, dal piu' affidabile alle alternative
+let g0='';
+for(const l of document.getElementById('songs').textContent.trim().split('\n')){
+  if(l[0]=='#'){g0=l.slice(1).trim();continue}
+  const p=l.split('|');if(p.length>2){SONGS.push([+p[0],p[1],p[2],g0]);if(p[3])TID[p[1]+'|'+p[2]]=p[3].trim().split(',')}}
+const id=s=>s[1]+'|'+s[2],rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],col=y=>COL[Math.floor(y/10)%10];
+const fresh=()=>({ph:'home',mode:'cl',blind:true,src:'in',imp:false,names:['',''],goal:10,rounds:10,lines:1,gens:Object.keys(G),from:1970,seen:[],bad:{},tour:0,online:true,R:[],k:0,cust:false,wait:false,P:[],cur:0,h:[],v:3});
+// salvataggi delle versioni precedenti
+const mig=o=>{if(!o)return o;if(o.gens&&!o.v&&(o.gens.includes('ita')||o.gens.includes('rap')))o.gens.push('rapit');
+  if(!(o.v>=3)){if(o.ph!='home')o.blind=false;o.h=[];o.v=3}return o};
+let S=fresh();
+const load=()=>{let S=fresh();try{let t=null;try{t=localStorage.getItem(KEY)}catch(e){}const o=mig(JSON.parse(t||history.state));if(o&&o.ph){S={...S,...o};if(o.src==null&&o.ph!='home'&&o.ph!='lobby')S.src=''}}catch(e){}if(TOP&&S.src=='in')S.blind=true;return S};S=load();
+const save=()=>{if(isG()||JOIN)return;const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}try{history.replaceState(j,'')}catch(e){}};
+// alla cieca servono i brani con link diretto: la ricerca mostrerebbe il titolo e vorrebbe un tocco in piu'
+const inn=()=>TOP&&S.src=='in';
+const pool=()=>SONGS.filter(s=>S.gens.includes(s[3])&&s[0]>=S.from&&!S.bad[id(s)]&&(!S.blind||inn()||TID[id(s)]));
+function draw(){
+  let all=pool(),inPlay=new Set(S.P.flatMap(p=>(p.t||[]).map(id)));if(S.song)inPlay.add(id(S.song));
+  let av=all.filter(s=>!S.seen.includes(id(s))&&!inPlay.has(id(s)));
+  if(!av.length){const k=new Set(all.map(id));S.seen=S.seen.filter(x=>!k.has(x));av=all.filter(s=>!inPlay.has(id(s)))}
+  if(!av.length)av=all;
+  // sette volte su dieci dal 2000 in poi
+  const nw=av.filter(s=>s[0]>=2000),old=av.filter(s=>s[0]<2000);
+  let b=nw.length&&(!old.length||Math.random()<.7)?nw:old;
+  // prima il genere, poi il brano: i generi piccoli escono quanto i grandi
+  const k=pick([...new Set(b.map(s=>s[3]))]);
+  const s=pick(b.filter(s=>s[3]==k));S.seen.push(id(s));return s}
+// dentro il riquadro di Claude passano solo i link web; dal file o dal sito, su Android, si chiama direttamente l'app Spotify
+const WEB=TOP&&/^https?:/.test(location.protocol),DROID=TOP&&/Android/i.test(navigator.userAgent);
+const app=p=>DROID?`href="intent://open.spotify.com/${p}#Intent;scheme=https;action=android.intent.action.VIEW;package=com.spotify.music;S.browser_fallback_url=${encodeURIComponent('https://open.spotify.com/'+p)};end"`:`href="https://open.spotify.com/${p}" target="_blank" rel="noopener"`;
+// link in uso per la canzone corrente: se uno non va si passa al successivo
+const links=()=>TID[id(S.song)]||[],li=()=>S.li&&S.li.id==id(S.song)?S.li.i:0,tid=()=>links()[li()];
+const nextLink=()=>{S.li={id:id(S.song),i:(li()+1)%links().length}};
+// ricerca pulita: via parentesi, artisti ospiti e simboli, che facevano fallire la ricerca di Spotify
+const QX={'Ni**as in Paris':'in Paris JAY-Z Kanye West',"F**kin' Problems":'Problems A$AP Rocky','Hot N*gga':'Hot Bobby Shmurda','CARNIVAL':'CARNIVAL Kanye West Ty Dolla Sign','∞ LOVE':'LOVE Marracash Guè','One Day / Reckoning Song (Wankelmut Remix)':'One Day Reckoning Song Wankelmut Remix','Yoshi':'Yoshi tha Supreme','Ho paura di uscire':'Ho paura di uscire Salmo','Si può dare di più':'Si può dare di più Morandi Ruggeri Tozzi'};
+const WHOLE=['Earth, Wind & Fire','Tyler, the Creator'];
+const tidy=s=>s.replace(/[\/"“”«»®#*?!¿¡|\\]+/g,' ').replace(/\s+/g,' ').trim();
+const qt=s=>{const t=/\b(re)?mix\b/i.test(s[1])?s[1].replace(/[()]/g,' '):s[1].replace(/\(.*?\)/g,' ');return tidy(t)||tidy(s[1].replace(/[()]/g,' '))};
+const qs=s=>QX[s[1]]||qt(s)+' '+(WHOLE.includes(s[2])?s[2].replace(/,/g,''):tidy(s[2].split(/, | & | e | vs\. /)[0]));
+const enc=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+const report=why=>{S.copied=false;S.bad={...S.bad,[id(S.song)]:why}};
+const wrong=()=>`<button data-do="wrong" aria-pressed="${!!S.bad[id(S.song)]}">${S.bad[id(S.song)]?'Segnalata: non uscirà più':inn()?'Era un\'altra canzone? Segnala':'Su Spotify era un\'altra canzone? Segnala'}</button>`;
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const at=()=>{if(!S.at||S.at.id!=id(S.song))S.at={id:id(S.song),s:15+5*rnd(14)};return S.at.s};
+const okAt=(t,i,y)=>i!=null&&(i==0||t[i-1][0]<=y)&&(i==t.length||y<=t[i][0]);
+const insert=(t,s)=>{let i=t.findIndex(c=>c[0]>s[0]);t.splice(i<0?t.length:i,0,s)};
+const me=()=>S.P[S.cur];
+// con il DJ: nella Classica lo fa il giocatore dopo, nelle altre chi e' di turno
+const djI=()=>S.blind||NET?-1:S.mode=='cl'?(S.cur+1)%S.P.length:S.cur;
+const nextI=()=>{let i=S.cur;for(let k=0;k<S.P.length;k++){i=(i+1)%S.P.length;if(!S.P[i].gone)break}return i};
+const plays=()=>S.P.map((p,i)=>i).filter(i=>i!=djI()&&!S.P[i].gone);
+const total=()=>S.blind||NET?S.rounds:Math.ceil(S.rounds/S.P.length)*S.P.length;
+const snap=()=>{const {h,seen,bad,...r}=S;S.h=[...h,JSON.stringify(r)].slice(-8)};
+const lower=s=>s[0].toLowerCase()+s.slice(1);
+const label=(t,i)=>i==0?'Prima del '+t[0][0]:i==t.length?'Dopo il '+t[i-1][0]:t[i-1][0]==t[i][0]?'Nel '+t[i][0]:'Tra '+t[i-1][0]+' e '+t[i][0];
+const card=c=>`<div class="c" style="background:${col(c[0])}"><span class="y">${c[0]}</span><span><b>${esc(c[1])}</b>${esc(c[2])}</span></div>`;
+const tl=(t,mode)=>{let o='';for(let i=0;i<=t.length;i++){
+  if(mode){const on=S.slot===i,ch=S.ch&&S.ch.slot===i,lock=mode=='ch'&&on;
+    o+=`<button class="slot ${on?'on':''} ${ch?'ch':''}" data-do="slot" data-v="${i}" ${lock||mode=='ro'?'disabled style="opacity:1"':''}>${on?'● ':''}${label(t,i)}${ch?' · '+esc(S.P[S.ch.p].n):''}</button>`}
+  if(i<t.length)o+=card(t[i])}return `<div class="tl">${o}</div>`};
+const vinyl=(spin,lab)=>`<svg class="vinyl" viewBox="0 0 400 230" role="img" aria-label="Disco in vinile"><g class="${spin?'spin':''}"><circle cx="200" cy="200" r="190" fill="#210a0d"/>${[172,154,136,118,100].map(r=>`<circle cx="200" cy="200" r="${r}" fill="none" stroke="#5a2a2f" stroke-width="2"/>`).join('')}<path d="M200 200L95 42A190 190 0 0 1 150 17zM200 200l105 158a190 190 0 0 1-55 25z" fill="#fff" opacity=".13"/><circle cx="200" cy="200" r="74" fill="#ffd43b"/><path d="M126 200a74 74 0 0 1 148 0z" fill="#ff9ccb"/><text x="200" y="172" text-anchor="middle" font-family="Dela Gothic One,sans-serif" font-size="21" fill="#210a0d">${lab}</text><circle cx="200" cy="200" r="8" fill="#210a0d"/></g></svg>`;
+const N1=(n,a,b)=>n+' '+(n==1?a:b),tok=n=>N1(n,'gettone','gettoni'),pt=n=>N1(n,'punto','punti');
+
+/* ---- Bingo: ogni casella e' una chiave salvabile ---- */
+const words=t=>t.replace(/\(.*?\)/g,'').trim().split(/\s+/).length;
+const CAT={d:['Anni ',(s,a)=>Math.floor(s[0]/10)*10==a],lt:['Prima del ',(s,a)=>s[0]<a],ge:['Dal ',(s,a)=>s[0]>=a],bt:['',(s,a,b)=>s[0]>=a&&s[0]<=b],
+ g:['',(s,a)=>s[3]==a],rapx:['Rap di qualsiasi Paese',s=>s[3]=='rap'||s[3]=='rapit'],itx:['Cantata da italiani',s=>s[3]=='ita'||s[3]=='rapit'],
+ dance:['Da discoteca: dance o techno',s=>s[3]=='edm'||s[3]=='techno'],w1:['Titolo di una sola parola',s=>words(s[1])==1],w4:['Titolo di 4 o più parole',s=>words(s[1])>=4],
+ a1:['Artista con un nome solo',s=>words(s[2])==1],h1:['Anno che finisce da 0 a 4',s=>s[0]%10<5],h2:['Anno che finisce da 5 a 9',s=>s[0]%10>4]};
+const has=(k,s)=>{const [c,a,b]=k.split(':');return CAT[c][1](s,isNaN(a)?a:+a,+b)};
+const cname=k=>{const [c,a,b]=k.split(':');return c=='g'?G[a]:c=='bt'?`Tra ${a} e ${b}`:c=='ge'?`Dal ${a} in poi`:c=='d'?(a<2000?'Anni '+a.slice(2):'Dal '+a+' al '+(+a+9)):CAT[c][0]+(a||'')};
+function cells(){
+  const p=pool(),q=f=>p.map(s=>s[0]).sort((a,b)=>a-b)[Math.floor((p.length-1)*f)];
+  let k=['d:1970','d:1980','d:1990','d:2000','d:2010','d:2020','lt:1985','lt:2000','ge:2015','ge:2010',...Object.keys(G).map(g=>'g:'+g),'rapx','itx','dance','w1','w4','a1','h1','h2'];
+  const good=x=>{const f=p.filter(s=>has(x,s)).length/p.length;return f>=.05&&f<=.7};k=k.filter(good);
+  if(k.length<14)k.push(...[`lt:${q(.35)}`,`ge:${q(.7)}`,`bt:${q(.2)}:${q(.5)}`,`bt:${q(.4)}:${q(.7)}`,`bt:${q(.6)}:${q(.9)}`,`lt:${q(.5)}`].filter(x=>good(x)&&!k.includes(x)));
+  return k}
+function newCard(){const k=cells(),o=[];while(o.length<9&&k.length)o.push(k.splice(rnd(k.length),1)[0]);while(o.length<9)o.push(pick(['h1','h2','w1','a1']));return o}
+const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const lines=m=>LN.filter(l=>l.every(i=>m.includes(i))).length;
+const LG={1:'Una riga',2:'Due righe',8:'Cartella piena'};
+const grid=(p,o={})=>`<div class="bg">${p.b.map((k,i)=>{const m=p.m.includes(i);return `<${o.go?'button data-do="cell" data-v="'+i+'"':'div'} class="bc ${m?'m':''} ${o.sel===i?'s':''}" ${o.go&&m?'disabled':''} ${o.go?`aria-pressed="${o.sel===i}"`:''}>${m?'<span class="ck">✓</span>':''}${cname(k)}</${o.go?'button':'div'}>`}).join('')}</div>`;
+const freeCell=p=>{const f=[0,1,2,3,4,5,6,7,8].filter(i=>!p.m.includes(i));return f.length?pick(f):null};
+
+/* ---- Tris: correzione automatica, sempre modificabile a mano ---- */
+const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+function lev(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,p+(a[i-1]!=b[j-1]));p=t}}return r[b.length]}
+const near=(x,list)=>{x=nz(x).replace(/^the/,'');return x.length>0&&list.map(y=>nz(y).replace(/^the/,'')).some(y=>y&&(x==y||(y.length>3&&lev(x,y)<=Math.floor(y.length/4))||(x.length>4&&(y.includes(x)&&x.length>=y.length*.5||x.includes(y)&&y.length>4))))};
+const titles=s=>[s[1],s[1].replace(/\(.*?\)/g,'')],artists=s=>[s[2],...s[2].split(/, | & | e | vs\. /)];
+const yp=(g,y)=>{const d=Math.abs(g-y);return !g?0:d==0?3:d<=2?2:d<=5?1:0};
+const grade=(a,s)=>({...a,ot:near(a.t,titles(s))?1:0,oa:near(a.a,artists(s))?1:0,oy:yp(+a.y,s[0])});
+const raw=a=>{const b=a.ot+a.oa+a.oy+(a.ot&&a.oa&&a.oy==3?2:0);return S.ev=='doppia'?b*2:b};
+// punti del giro, calcolati ogni volta: cosi' le correzioni a mano aggiornano tutto
+function round(){const d=S.P.map(()=>0),pl=Object.keys(S.ans).map(Number);
+  for(const i of pl)d[i]=raw(S.ans[i]);
+  if(S.ev=='rischio')for(const i of pl)if(!d[i])d[i]=-2;
+  if(S.ev=='ruba'){const mx=Math.max(...pl.map(i=>d[i])),w=pl.filter(i=>d[i]==mx);
+    if(mx>0&&w.length==1){const o=S.P.map((p,i)=>i).filter(i=>i!=w[0]).sort((a,b)=>S.P[b].s-S.P[a].s)[0],k=Math.min(2,Math.max(0,S.P[o].s));d[w[0]]+=k;d[o]-=k}}
+  if(S.sg)d[S.sg.p]+=2;return d}
+
+const evBox=()=>S.ev&&EV[S.ev][1][S.mode]?`<div class="ev"><h2>Imprevisto: ${EV[S.ev][0]}</h2><p>${EV[S.ev][1][S.mode]}</p></div>`:'';
+const timer=()=>S.dl?`<div class="tm" role="timer"><span class="y" id="tm">${Math.max(0,Math.ceil((S.dl-Date.now())/1000))}</span> secondi</div>`:'';
+const sing=()=>S.ev=='canta'?`<h2>Chi ha cantato meglio?</h2><div class="row chips">${S.P.map((p,i)=>`<button data-do="sing" data-v="${i}" aria-pressed="${!!S.sg&&S.sg.p==i}">${esc(p.n)}</button>`).join('')}</div>`:'';
+const full=()=>TOP&&inn()?`<a class="btn" ${app(tid()?'track/'+tid():'search/'+enc(qs(S.song)))}>Ascoltala intera su Spotify</a>`:'';
+const big=()=>`<div class="big" style="background:${col(S.song[0])}"><span class="y">${S.song[0]}</span><b>${esc(S.song[1])}</b><span style="font-size:20px">${esc(S.song[2])}</span></div>`+full();
+const status=()=>S.mode=='cl'?`${esc(me().n)}: ${me().t.length} su ${S.goal} carte, ${tok(me().k)}`:S.mode=='tris'?`Canzone ${S.n} di ${total()}`:`Canzone ${S.n}. Obiettivo: ${LG[S.lines].toLowerCase()}`;
+const bar=back=>`<div class="bar"><strong>${status()}</strong><span class="bts">${back&&S.h.length?'<button data-do="undo">Annulla</button>':''}<button data-do="menu">Menu</button></span></div>`+player();
+const rank=()=>[...S.P].sort((a,b)=>S.mode=='cl'?b.t.length-a.t.length||b.k-a.k:S.mode=='tris'?b.s-a.s:lines(b.m)-lines(a.m)||b.m.length-a.m.length);
+const table=()=>`<div class="sc">${rank().map(p=>`<span>${esc(p.n)}</span>`+(S.mode=='cl'?`<span>${N1(p.t.length,'carta','carte')}</span><span>${tok(p.k)}</span>`:S.mode=='tris'?`<span></span><span>${pt(p.s)}</span>`:`<span>${p.m.length} caselle</span><span>${N1(lines(p.m),'riga','righe')}</span>`)).join('')}</div>`;
+const board=()=>`<details><summary>${S.mode=='tris'?'Classifica':S.mode=='bingo'?'Classifica e cartelle':'Punteggi e linee del tempo'}</summary><div class="tl">${table()}${S.mode=='tris'?'':S.P.map(p=>`<h2 style="margin-top:10px">${esc(p.n)}</h2>${S.mode=='cl'?p.t.map(card).join(''):grid(p)}`).join('')}</div></details>`;
+const chips=(act,o,cur)=>`<div class="row chips">${o.map(([v,l])=>`<button data-do="${act}" data-v="${v}" aria-pressed="${cur==v}">${l}</button>`).join('')}</div>`;
+const RULES={
+cl:['Ognuno parte con una carta e 2 gettoni. Vince chi arriva per primo al numero di carte scelto.','Chi è di turno ascolta e sceglie dove va la canzone nella sua linea del tempo. Se indovina, tiene la carta.','Dicendo anche titolo e artista si guadagna un gettone, fino a 5.','Un gettone serve a cambiare canzone, oppure a contestare un altro giocatore: se ha sbagliato e tu hai ragione, la carta è tua.','Con 3 gettoni prendi la carta senza indovinare.'],
+tris:['Tutti ascoltano la stessa canzone e rispondono: titolo, artista e anno.','Vi passate il telefono per scrivere, oppure rispondete su un foglio e segnate i punti alla fine.','Titolo giusto: 1 punto. Artista giusto: 1 punto.','Anno esatto: 3 punti. Sbagliato di 1 o 2 anni: 2 punti. Fino a 5 anni: 1 punto.','Chi azzecca tutto prende 2 punti in più. Vince chi ha più punti alla fine.'],
+bingo:['Ognuno ha una cartella con 9 caselle, come «Anni 90» o «Titolo di una sola parola».','A ogni canzone scegli una casella che secondo te è giusta.','Se la canzone rispetta la casella, la segni. Se no, resta vuota.','Vince chi completa per primo le righe scelte: valgono in orizzontale, in verticale e in diagonale.']};
+const badText=()=>'Annata, canzoni segnalate:\n'+Object.entries(S.bad).map(([k,w])=>`- ${k.replace('|',' | ')}: ${w} [${TID[k]?TID[k].join(', '):'nessun link, ricerca: '+qs(SONGS.find(s=>id(s)==k)||['',...k.split('|')])}]`).join('\n');
+const ft=h=>`<div class="ft">${h}</div>`;
+const first=()=>S.mode=='cl'?S.cur:plays()[S.ai];
+// installazione sulla schermata Home (solo dal sito)
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+let bip=null,how=false,done1=false;
+const inst=()=>!WEB||APP?'':done1?'<p><b>Fatto: cerca Annata tra le icone del telefono.</b></p>':`<button data-do="install" aria-expanded="${how}">Metti l'icona sulla schermata Home</button>${how?`<div class="sec"><ol>${(IOS?['Apri questa pagina in Safari.','Tocca il pulsante Condividi, il quadrato con la freccia in su.','Scegli «Aggiungi alla schermata Home», poi «Aggiungi».']:/Android/i.test(navigator.userAgent)?['Apri questa pagina in Chrome.','Tocca i tre puntini in alto a destra.','Scegli «Aggiungi a schermata Home» o «Installa app» e conferma.']:['Apri questa pagina in Chrome o Edge.','Tocca l\'icona di installazione nella barra dell\'indirizzo.','Conferma con «Installa».']).map(x=>`<li>${x}</li>`).join('')}</ol></div>`:''}`;
+const TOUR=[TOP?['Fate partire la musica','Tocca il disco giallo e la canzone parte, 30 secondi che si ripetono.','Il titolo resta nascosto a tutti, anche a chi la avvia. Non serve aprire altre app.','Preferite la canzone intera? In Personalizza potete scegliere Spotify.']:['Fate partire la musica','Tieni lo schermo lontano da tutti, anche da te, e tocca il disco giallo.','Spotify si apre e la canzone parte. Torna indietro senza guardare e nessuno vede il titolo.','Serve l\'app Spotify, meglio se Premium.'],
+WEB?['Rispondete dal vostro telefono','Chi mette la musica crea la partita e manda il link. Gli altri entrano con nome e colore.','Tutti scrivono insieme e possono cambiare la risposta finché non si scopre la canzone.','Avete un telefono solo? Si può giocare anche così, passandoselo.']:['Indovinate, uno alla volta','Il telefono passa di mano. Prima di ogni turno compare il nome di chi deve prenderlo.','Così nessuno vede le risposte degli altri.'],
+['Scegliete come giocare',...Object.values(MODE).map(m=>`<b>${m[0]}.</b> ${m[1]}`)]];
+const summ=()=>[NET?null:inn()?'musica nel gioco':S.blind?'Alla cieca':'DJ a turno',S.mode=='cl'?S.goal+' carte':S.mode=='tris'?S.rounds+' canzoni':LG[S.lines].toLowerCase(),S.gens.length==Object.keys(G).length?'tutti i generi':N1(S.gens.length,'genere','generi'),'dal '+S.from,'imprevisti '+(S.imp?'sì':'no')].filter(Boolean).join(', ');
+const ON=()=>WEB&&S.online;
+const sett=()=>`<h2>Modalità</h2><div class="row seg">${Object.keys(MODE).map(k=>`<button data-do="mode" data-v="${k}" aria-pressed="${S.mode==k}">${MODE[k][0]}</button>`).join('')}</div>
+<details><summary>${MODE[S.mode][1]}</summary><ol>${RULES[S.mode].map(r=>`<li>${r}</li>`).join('')}</ol></details>
+<button class="md" data-do="cust" aria-expanded="${S.cust}"><b>${S.cust?'Chiudi impostazioni':'Personalizza'}</b><span>${summ()}</span></button>
+${S.cust?`${isH()?`<h2>Da dove parte la musica?</h2><div class="tl">${TOP?`<button class="md" data-do="blind" data-v="in" aria-pressed="${inn()}"><b>Dentro il gioco</b><span>Tocchi il disco e la canzone parte qui, 30 secondi che si ripetono. Nessuno vede il titolo. Anteprime di Deezer, solo per uso privato tra amici e in famiglia.</span></button>`:''}<button class="md" data-do="blind" data-v="1" aria-pressed="${!inn()&&!!S.blind}"><b>Spotify, alla cieca</b><span>Avvii le canzoni senza guardare lo schermo: il titolo resta nascosto anche a te.</span></button><button class="md" data-do="blind" data-v="" aria-pressed="${!S.blind}"><b>Spotify, faccio solo il DJ</b><span>Vedi titolo e anno e scegli il punto da cui farla partire. Non giochi.</span></button></div>`:''}
+<h2>Imprevisti</h2><button class="md" data-do="imp" aria-pressed="${!!S.imp}"><b>Carte imprevisto: ${S.imp?'sì':'no'}</b><span>Circa una canzone su tre arriva con un effetto a sorpresa.</span></button>
+<h2>${S.mode=='cl'?'Carte per vincere':S.mode=='tris'?'Quante canzoni':'Per vincere serve'}</h2>${S.mode=='cl'?chips('goal',[5,7,10].map(x=>[x,x]),S.goal):S.mode=='tris'?chips('rounds',[5,10,15,20].map(x=>[x,x]),S.rounds):chips('lines',Object.entries(LG),S.lines)}
+<h2>Generi</h2><div class="row chips">${Object.keys(G).map(k=>`<button data-do="gen" data-v="${k}" aria-pressed="${S.gens.includes(k)}">${G[k]}</button>`).join('')}</div>
+<h2>Canzoni a partire dal</h2>${chips('from',[1970,1980,1990,2000,2010].map(x=>[x,x]),S.from)}`:''}
+`;
+const V={
+tour(){const t=TOUR[S.tour];return `<div class="bar"><strong>${S.tour+1} di ${TOUR.length}</strong><button data-do="skiptour">Salta</button></div>${vinyl(1,['Ascolta','Indovina','Gioca'][S.tour])}<h1>${t[0]}</h1>${t.slice(1).map(x=>`<p class="lead">${x}</p>`).join('')}`+ft(`<div class="row">${S.tour?'<button data-do="tback">Indietro</button>':''}<button class="go" data-do="tnext">${S.tour<TOUR.length-1?'Avanti':'Inizia'}</button></div>`)},
+hand(){const n=esc(S.P[first()].n);return bar(S.mode!='cl')+`<div class="hand"><p>Passa il telefono a</p><h1>${n}</h1><p>${S.ev=='lampo'?'Il tempo parte quando tocchi il pulsante.':'Gli altri non guardino lo schermo.'}</p></div>`+ft(`<button class="go" data-do="here">Sono ${n}, ci sono</button>`)},
+home(){const nb=Object.keys(S.bad).length;const n=pool().length;return `<div class="hd"><h1>Annata</h1>${vinyl(0,'Lato A')}</div>
+${msg()}${WEB?`<h2>Come giocate?</h2><div class="row seg">${[[1,'Ognuno sul suo telefono'],['','Un solo telefono']].map(([v,l])=>`<button data-do="net" data-v="${v}" aria-pressed="${!!S.online==!!v}">${l}</button>`).join('')}</div>`:''}
+${ON()?`<h2>Il tuo profilo</h2>${profBox()}<p>Crei la partita, mandi il link agli altri e metti tu le canzoni. Ognuno risponde dal proprio telefono.</p><div class="row"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Codice della partita" placeholder="Hai un codice?"><button data-do="join">Entra</button></div>`:`<h2>Modalità</h2><div class="row seg">${Object.keys(MODE).map(k=>`<button data-do="mode" data-v="${k}" aria-pressed="${S.mode==k}">${MODE[k][0]}</button>`).join('')}</div>
+<details><summary>${MODE[S.mode][1]}</summary><ol>${RULES[S.mode].map(r=>`<li>${r}</li>`).join('')}</ol></details>
+<h2>Chi gioca?</h2><div class="tl">${S.names.map((x,i)=>`<div class="row"><input id="n${i}" data-i="${i}" maxlength="18" autocomplete="off" aria-label="Nome giocatore o squadra ${i+1}" placeholder="Giocatore o squadra ${i+1}" value="${esc(x)}">${S.names.length>2?`<button style="flex:0 0 auto" data-do="del" data-v="${i}" aria-label="Togli giocatore ${i+1}">Togli</button>`:''}</div>`).join('')}
+${S.names.length<8?'<button data-do="add">Aggiungi giocatore</button>':''}</div>
+<button class="md" data-do="cust" aria-expanded="${S.cust}"><b>${S.cust?'Chiudi impostazioni':'Personalizza'}</b><span>${summ()}</span></button>
+${S.cust?`<h2>Da dove parte la musica?</h2><div class="tl">${TOP?`<button class="md" data-do="blind" data-v="in" aria-pressed="${inn()}"><b>Dentro il gioco</b><span>Tocchi il disco e la canzone parte qui, 30 secondi che si ripetono. Nessuno vede il titolo. Anteprime di Deezer, solo per uso privato tra amici e in famiglia.</span></button>`:''}<button class="md" data-do="blind" data-v="1" aria-pressed="${!inn()&&!!S.blind}"><b>${TOP?'Spotify, alla cieca':'Alla cieca, giocano tutti'}</b><span>Il titolo resta nascosto. Si avvia senza guardare lo schermo e la canzone parte dall'inizio.</span></button><button class="md" data-do="blind" data-v="" aria-pressed="${!S.blind}"><b>${TOP?'Spotify, DJ a turno':'DJ a turno'}</b><span>Il DJ vede il titolo e salta quella canzone. Si usano tutti i brani, da un punto a caso.</span></button></div>
+<h2>Imprevisti</h2><button class="md" data-do="imp" aria-pressed="${!!S.imp}"><b>Carte imprevisto: ${S.imp?'sì':'no'}</b><span>Circa una canzone su tre arriva con un effetto a sorpresa.</span></button>
+<h2>${S.mode=='cl'?'Carte per vincere':S.mode=='tris'?'Quante canzoni':'Per vincere serve'}</h2>${S.mode=='cl'?chips('goal',[5,7,10].map(x=>[x,x]),S.goal):S.mode=='tris'?chips('rounds',[5,10,15,20].map(x=>[x,x]),S.rounds):chips('lines',Object.entries(LG),S.lines)}
+<h2>Generi</h2><div class="row chips">${Object.keys(G).map(k=>`<button data-do="gen" data-v="${k}" aria-pressed="${S.gens.includes(k)}">${G[k]}</button>`).join('')}</div>
+<h2>Canzoni a partire dal</h2>${chips('from',[1970,1980,1990,2000,2010].map(x=>[x,x]),S.from)}`:''}
+`}
+<div class="row two"><button data-do="tour">Come si gioca</button>${WEB?`<button data-do="share">${S.shared?'Link copiato':'Condividi'}</button>`:''}</div>${inst()}
+${nb?`<details ${S.copied?'open':''}><summary>Canzoni segnalate: ${nb}</summary><div class="tl"><p>Non escono più nelle partite. Copia l'elenco e mandalo a chi ti ha dato il gioco per farle correggere.</p>${Object.entries(S.bad).map(([k,w])=>`<p><b>${esc(k.replace('|',', '))}</b><br>${esc(w)}</p>`).join('')}<button class="spot" data-do="copy">${S.copied?'Elenco copiato':'Copia l\'elenco'}</button><button data-do="unbad">Rimettile tutte in gioco</button></div></details>`:''}`+ft(ON()?'<button class="go" data-do="create">Crea la partita</button>':`${n<30?`<p>${n} canzoni: ne servono almeno 30. Aggiungi generi o anni${S.blind?', oppure scegli il DJ a turno':''}.</p>`:''}<button class="go" data-do="start" ${n<30?'disabled':''}>Inizia a giocare</button>`)},
+pass(){const w=S.mode=='cl'?`Tocca a ${esc(me().n)}`:'Nuova canzone';
+if(inn()){const e=SND.id==id(S.song)?SND.st:'load',l=want||e=='load'&&want;return bar(1)+evBox()+`<h1>${w}</h1><p class="lead">${NET||S.mode=='cl'?'Tocca il disco':esc(S.P[S.cur].n)+', tocca il disco'}: la canzone parte da qui e il titolo resta segreto per tutti.</p>${e=='err'?'<div class="ev" role="alert"><p>La canzone non si carica. Controlla internet e tocca di nuovo il disco, oppure passa a Spotify.</p></div><button data-do="spoty">Usa Spotify per questa partita</button>':e=='tap'?'<p class="ev">Tocca ancora una volta il disco.</p>':''}${board()}`+ft(`<button class="blind" data-do="spin" aria-label="Fai partire la canzone">${vinyl(l,l?'Carico':'Tocca')}</button>`)}
+if(S.blind)return bar(1)+evBox()+`<h1>${w}</h1><p>${NET?'Avvia tu la musica, senza guardare.':esc(S.P[S.cur].n)+' avvia la musica, senza guardare.'}</p>
+<div class="sec"><ol><li>Tieni lo schermo rivolto lontano da tutti, anche da te.</li><li>Tocca il disco: Spotify si apre e la canzone parte.</li><li>Senza guardare, torna indietro: gesto dal bordo dello schermo o tasto indietro. ${DROID?'Quando senti vibrare sei di nuovo nel gioco.':'Conta fino a tre, poi guarda.'}</li></ol></div>
+${board()}<button data-do="play">La musica va già</button>`+ft(`<a class="blind" id="blind" ${app('track/'+tid())} aria-label="Avvia la canzone alla cieca">${vinyl(0,'Tocca')}</a>`);
+const d=S.P[djI()].n;return bar(1)+evBox()+vinyl(0,'Turno')+`<h1>Telefono a ${esc(d)}</h1><p>${esc(d)} fa il DJ${S.mode=='cl'?' per '+esc(me().n):' e salta questa canzone'}. Gli altri non guardino lo schermo.</p>${board()}`+ft('<button class="go" data-do="show">Sono il DJ, mostra la canzone</button>')},
+heard(){return bar()+evBox()+vinyl(1,'Ascolta')+`<h1>Si sente la canzone?</h1><button data-do="retry">${links().length>1?`No, prova un altro link (${(li()+1)%links().length+1} di ${links().length})`:'No, riprova'}</button><button data-do="broken">Non parte: segnala e cambia canzone</button><button data-do="swapb">Abbiamo visto il titolo: cambia canzone</button><p>Se Spotify si apre ma non parte, tocca play sulle cuffie o su un altoparlante collegato.</p>`+ft(`<button class="go" data-do="play">Sì, ${S.mode=='cl'?'tocca a '+esc(me().n):'rispondiamo'}</button>`)},
+dj(){const q=enc(qs(S.song)),k=tid();return bar(NET?1:0)+(NET?evBox():'')+`<h1>Solo per il DJ</h1><div class="sec"><b>${esc(S.song[1])}</b><p style="font-size:20px">${esc(S.song[2])}</p><span class="y" style="font-size:46px">${S.song[0]}</span></div>
+<div class="sec"><p>Fai partire la canzone da</p><div class="row" style="align-items:center"><span class="y" style="font-size:46px">${mmss(at())}</span><button data-do="point" style="flex:0 0 auto;background:var(--bg)">Altro punto</button></div></div>
+<a class="btn spot" ${app(k?'track/'+k:'search/'+q)}>${k?'Apri la canzone su Spotify':'Cerca su Spotify'}</a>
+<div class="row two">${links().length>1?`<button data-do="alt">Altro link (${(li()+1)%links().length+1} di ${links().length})</button>`:''}${k?`<a class="btn" ${app('search/'+q)}>Cerca</a>`:''}<a class="btn" ${app('search/'+enc(qt(S.song)))}>Cerca solo il titolo</a><a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a></div>
+<ol><li>${k?'Se la canzone non parte da sola, premi play.':'In Spotify tocca la canzone giusta.'}</li><li>Trascina la barra fino al punto indicato, poi torna qui.</li><li>Premi «La musica va»${NET?'':' e passa il telefono'}.</li></ol>
+<button data-do="swap">Non la trovo: segnala e cambia canzone</button><p>Per non svelare il titolo, gli altri non devono aprire Spotify né le notifiche.</p>`+ft(`<button class="go" data-do="play">La musica va${NET&&S.mode!='cl'?'':', tocca a '+esc(S.P[S.mode=='cl'?S.cur:plays()[0]].n)}</button>`)},
+place(){const p=me();return bar()+evBox()+(S.dl?timer():vinyl(1,'Ascolta'))+`<h1>Dove la metti, ${esc(p.n)}?</h1><p>Di' ad alta voce titolo e artista, se li sai. Poi tocca il punto giusto.</p>${tl(p.t,'pl')}
+<div class="row"><button data-do="skip" ${p.k<1?'disabled':''}>Cambia canzone (1 gettone)</button><button data-do="buy" ${p.k<3?'disabled':''}>Prendi la carta (3 gettoni)</button></div>${board()}`+ft(`<button class="go" data-do="ok" ${S.slot==null?'disabled':''}>${S.slot==null?'Scegli una posizione':'Conferma: '+lower(label(p.t,S.slot))}</button>`)},
+contest(){const el=able();
+return bar(1)+`<h1>${S.ch?esc(S.P[S.ch.p].n)+', dove va?':'Qualcuno contesta?'}</h1><p>${S.ch?'Scegli una posizione diversa. Costa 1 gettone.':esc(me().n)+' dice: '+lower(label(me().t,S.slot))+'. Se pensi che sbagli, spendi 1 gettone.'}</p>
+<div class="row chips">${el.map(i=>`<button data-do="who" data-v="${i}" aria-pressed="${!!S.ch&&S.ch.p==i}">${esc(S.P[i].n)} contesta</button>`).join('')}</div>${tl(me().t,S.ch?'ch':'ro')}`+ft(`${S.ch?`<div class="row"><button data-do="noch">Lascia stare</button><button class="go" data-do="reveal" ${S.ch.slot==null?'disabled':''}>Scopri l'anno</button></div>`:`<button class="go" data-do="reveal">Nessuno, scopri l'anno</button>`}`)},
+reveal(){const r=S.res,w=S.P[r.w];const msg=r.k=='buy'?`${esc(w.n)} prende la carta con 3 gettoni.`:r.k=='ok'?`Giusto! La carta va a ${esc(w.n)}.`:r.k=='steal'?`${esc(me().n)} ha sbagliato, ${esc(w.n)} aveva ragione e prende la carta.`:S.slot==null?'Tempo scaduto. La carta si scarta.':'Sbagliato. La carta si scarta.';
+return bar(1)+big()+`<h2>${msg}</h2>${r.x?`<div class="ev"><p>${esc(r.x)}</p></div>`:''}
+${r.k!='buy'?`<button data-do="bonus" aria-pressed="${!!S.bonus}" ${!S.bonus&&me().k>=5?'disabled':''}>${S.bonus?'Gettone assegnato a '+esc(me().n):me().k>=5?esc(me().n)+' ha già 5 gettoni':esc(me().n)+' sapeva titolo e artista: +1 gettone'}</button>`:''}${sing()}${wrong()}
+${board()}`+ft(`<button class="go" data-do="next">${over()?'Vai alla premiazione':'Prossimo turno: '+esc(S.P[nextI()].n)}</button>`)},
+ans(){const i=plays()[S.ai],d=S.dr;return bar(1)+evBox()+timer()+`<h1>${esc(S.P[i].n)}, tocca a te</h1><p>Gli altri non guardino. Se non sai qualcosa, lascialo vuoto.</p>
+<label>Titolo<input id="at" enterkeyhint="next" data-f="t" autocomplete="off" autocapitalize="sentences" spellcheck="false" value="${esc(d.t)}"></label><label>Artista<input id="aa" enterkeyhint="next" data-f="a" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(d.a)}"></label><label>Anno<input id="ay" enterkeyhint="done" data-f="y" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(d.y)}"></label>
+${S.ai==0?'<button data-do="paper">Rispondiamo tutti su un foglio</button>':''}`+ft(`<button class="go" data-do="send">${S.ai<plays().length-1?'Fatto, passa a '+esc(S.P[plays()[S.ai+1]].n):'Fatto, scopri la canzone'}</button>`)},
+rev3(){const d=round();return bar(1)+big()+evBox()+`<p>Tocca una voce per correggerla.</p>${plays().map(i=>{const a=S.ans[i],o=(f,on,l,v)=>`<button class="ch3" data-do="fix" data-v="${i}:${f}" aria-pressed="${!!on}">${l}<small>${esc(v||'vuoto')}</small></button>`;
+return `<div class="sec"><div class="bar"><h2>${esc(S.P[i].n)}</h2><strong>${d[i]>0?'+':''}${pt(d[i])}</strong></div><div class="row">${o('ot',a.ot,'Titolo',S.pap?(a.ot?'giusto':'no'):a.t)}${o('oa',a.oa,'Artista',S.pap?(a.oa?'giusto':'no'):a.a)}${o('oy',a.oy,'Anno: '+pt(a.oy),S.pap?['oltre 5 anni','entro 5 anni','entro 2 anni','esatto'][a.oy]:a.y)}</div></div>`}).join('')}
+${S.P.map((p,i)=>!plays().includes(i)&&d[i]?`<p>${esc(p.n)}: ${d[i]>0?'+':''}${pt(d[i])}</p>`:'').join('')}${sing()}${wrong()}${board()}`+ft(`<button class="go" data-do="next">${S.n>=total()?'Vai alla premiazione':'Prossima canzone'}</button>`)},
+pickb(){const i=plays()[S.ai],p=S.P[i];return bar(1)+evBox()+timer()+`<h1>${esc(p.n)}, scegli</h1><p>Quale casella è giusta per questa canzone?</p>${grid(p,{go:1,sel:S.dr})}
+<button data-do="none">Nessuna, passo</button>`+ft(`<button class="go" data-do="send" ${S.dr==null?'disabled':''}>${S.dr==null?'Scegli una casella':S.ai<plays().length-1?'Conferma, passa a '+esc(S.P[plays()[S.ai+1]].n):'Conferma e scopri la canzone'}</button>`)},
+revb(){return bar(1)+big()+plays().map(i=>{const p=S.P[i],a=S.ans[i];return `<div class="sec"><h2>${esc(p.n)}</h2><p>${a.c==null?'Ha passato.':(a.ok?'Giusto: ':'Sbagliato: ')+cname(a.k)+'.'}${a.x?' '+esc(a.x):''}</p>${grid(p)}</div>`}).join('')+sing()+wrong()+ft(`<button class="go" data-do="next">${over()?'Vai alla premiazione':'Prossima canzone'}</button>`)},
+menu(){return `<h1>Menu</h1><button data-do="again">Ricomincia da capo</button><button data-do="finish">Termina ora e vedi la classifica</button><button data-do="quit">Torna alla schermata iniziale</button><p>Se ricominci o torni all'inizio, i punteggi di questa partita si perdono. Giocatori e impostazioni restano.</p><h2>${MODE[S.mode][0]}</h2><div class="sec">${table()}</div>`+ft('<button class="go" data-do="resume">Continua la partita</button>')},
+win(){const o=rank(),v=p=>S.mode=='cl'?p.t.length*10+p.k:S.mode=='tris'?p.s:lines(p.m)*10+p.m.length,w=o.filter(p=>v(p)==v(o[0]));
+return vinyl(1,'Vince!')+`<h1 style="font-size:42px">${w.length>1?'Pareggio: '+w.map(p=>esc(p.n)).join(' e '):'Vince '+esc(w[0].n)}</h1><div class="sec">${table()}</div><button data-do="quit">Cambia giocatori o modalità</button>${S.mode=='cl'?`<h2>La linea del tempo di ${esc(w[0].n)}</h2><div class="tl">${w[0].t.map(card).join('')}</div>`:S.mode=='bingo'?grid(w[0]):''}`+ft('<button class="go" data-do="again">Rivincita</button>')}
+};
+const able=()=>S.P.map((p,i)=>i).filter(i=>i!=S.cur&&i!=djI()&&S.P[i].k>0&&!S.P[i].gone);
+const over=()=>S.mode=='cl'?S.P.some(p=>p.t.length>=S.goal):S.mode=='tris'?S.n>=total():S.P.some(p=>S.lines==8?p.m.length==9:lines(p.m)>=S.lines);
+// schermo sempre acceso durante la partita
+let wl=null,wb=false;
+async function awake(){const on=!['home','win'].includes(S.ph)&&document.visibilityState=='visible';
+  try{if(on&&!wl&&!wb&&navigator.wakeLock){wb=true;const l=await navigator.wakeLock.request('screen');l.addEventListener('release',()=>{if(wl==l)wl=null});wl=l}
+  else if(!on&&wl){const l=wl;wl=null;await l.release()}}catch(e){}wb=false}
+function render(top){const t=paint();drawn=t.innerHTML;scr=skey();$.replaceChildren(t.content);if(isH())pub();save();awake();mind();if(top)scrollTo(0,0)}
+function begin(){if(NET){S.P=S.R.filter(r=>S.blind||r.pid!=ME.id).map(seatP)}else{const nm=S.names.map((x,i)=>x.trim()||'Giocatore '+(i+1));S.P=nm.map(n=>({n,t:[],k:2,s:0,b:[],m:[]}))}S.song=null;
+  if(S.mode=='cl')for(const p of S.P)p.t=[draw()];if(S.mode=='bingo')for(const p of S.P)p.b=newCard();
+  S.cur=rnd(S.P.length);S.h=[];S.n=0;turn()}
+function turn(){S.song=draw();S.n++;Object.assign(S,{slot:null,ch:null,res:null,bonus:false,ans:{},ai:0,sg:null,dl:0,away:0,pap:false,ph:'pass',ev:null,menu:false,wait:false,help:false,got:[]});
+  if(S.imp&&!rnd(3)){S.ev=pick(Object.keys(EV).filter(k=>EV[k][1][S.mode]));
+    if(S.ev=='pioggia')for(const p of S.P)p.k=Math.min(5,p.k+1);
+    if(S.ev=='scambio'){const c=S.P.map(p=>[p.b,p.m]);S.P.forEach((p,i)=>[p.b,p.m]=c[(i+c.length-1)%c.length])}}}
+const clock=()=>{S.dl=S.ev=='lampo'?Date.now()+SEC[S.mode]*1000:0};
+const blank=()=>{S.dr=S.mode=='tris'?{t:'',a:'',y:''}:null};
+function settle(){const p=me(),y=S.song[0];let r={k:'no',w:S.cur};
+  if(okAt(p.t,S.slot,y))r.k='ok';
+  else if(S.ch&&S.ch.slot!=null&&okAt(p.t,S.ch.slot,y))r={k:'steal',w:S.ch.p};
+  if(S.ch)S.P[S.ch.p].k--;
+  if(r.k!='no')insert(S.P[r.w].t,S.song);
+  if(S.ev=='doppia'&&r.k=='ok'){const c=draw();insert(p.t,c);r.x=`Doppio: ${p.n} riceve anche ${c[1]}, ${c[0]}.`}
+  if(S.ev=='ruba'&&r.k=='ok'){const o=S.P.filter(q=>q!=p&&q.t.length>1).sort((a,b)=>b.t.length-a.t.length)[0];if(o){const c=o.t.splice(rnd(o.t.length),1)[0];insert(p.t,c);r.x=`Furto: ${p.n} ruba ${c[1]}, ${c[0]}, a ${o.n}.`}else r.x='Furto: nessuno ha carte da rubare.'}
+  if(S.ev=='rischio'&&r.k!='ok'){if(p.t.length>1){const c=p.t.splice(rnd(p.t.length),1)[0];r.x=`Rischio: ${p.n} perde ${c[1]}, ${c[0]}.`}else r.x=`Rischio: ${p.n} ha una sola carta e la tiene.`}
+  S.dl=0;S.res=r;S.ph='reveal'}
+function sent(){const i=plays()[S.ai];S.ans[i]=S.mode=='tris'?S.dr:{c:S.dr};S.ai++;blank();S.dl=0;
+  if(S.ai<plays().length){S.wait=true;return}done()}
+function done(){if(S.mode=='tris'){for(const i of plays())S.ans[i]=grade(S.ans[i]||{t:'',a:'',y:''},S.song);S.ph='rev3';return}
+  for(const i of plays()){const p=S.P[i],a=S.ans[i];if(a.c==null)continue;a.k=p.b[a.c];a.ok=has(a.k,S.song);
+    if(a.ok){p.m.push(a.c);if(S.ev=='doppia'){const f=freeCell(p);if(f!=null){p.m.push(f);a.x='Doppio: segna anche '+cname(p.b[f])+'.'}}}
+    else if(S.ev=='rischio'&&p.m.length){const f=p.m.splice(rnd(p.m.length),1)[0];a.x='Rischio: perde '+cname(p.b[f])+'.'}}
+  S.ph='revb'}
+function expire(){S.dl=0;snap();if(S.ph=='place'){S.slot=null;S.ch=null;settle()}else sent();render(1)}
+const A={
+mode(v){S.mode=v},blind(v){S.src=v=='in'?'in':'';S.blind=!!v},imp(){S.imp=!S.imp},rounds(v){S.rounds=+v},lines(v){S.lines=+v},
+add(){S.names.push('')},del(v){S.names.splice(v,1)},
+gen(v){S.gens=S.gens.includes(v)?S.gens.filter(x=>x!=v):[...S.gens,v]},from(v){S.from=+v},goal(v){S.goal=+v},
+start(){begin();return 1},again(){begin();return 1},show(){S.ph='dj';return 1},
+play(){if(NET){S.h=[];S.away=0;S.ans={};S.k=Date.now();S.ed=true;blank();S.ph={cl:'place',tris:'ans',bingo:'pickb'}[S.mode];clock();return 1}S.h=[];S.away=0;blank();S.ph={cl:'place',tris:'ans',bingo:'pickb'}[S.mode];if(!S.blind||first()!=S.cur){S.dl=0;S.wait=true}else clock();return 1},
+here(){S.wait=false;clock();return 1},cust(){S.cust=!S.cust},tour(){S.tour=0;return 1},skiptour(){S.tour=TOUR.length;return 1},tnext(){S.tour++;return 1},tback(){S.tour--;return 1},
+install(){if(bip){const e=bip;bip=null;e.prompt();e.userChoice.then(c=>{if(c.outcome!='accepted'){how=true;render()}}).catch(()=>{});return}how=!how},
+retry(){if(links().length)nextLink();S.ph='pass';return 1},swapb(){S.song=draw();S.ph='pass';return 1},
+swap(){report(tid()?'link diretto e ricerca non trovano il brano':'la ricerca non trova il brano');S.song=draw()},alt(){nextLink()},
+wrong(){const k=id(S.song);if(S.bad[k]){const b={...S.bad};delete b[k];S.bad=b}else report('si apre un\'altra canzone o versione')},
+broken(){report('il link diretto non parte');S.song=draw();S.ph='pass';return 1},unbad(){S.bad={};S.copied=false},
+share(){const u=NET?roomUrl():location.origin+location.pathname;if(navigator.share){navigator.share({title:'Annata',text:NET?'Entra nella mia partita di Annata, codice '+NET.code:'Annata: indoviniamo l\'anno delle canzoni',url:u}).catch(()=>{});return}try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}S.shared=true},copy(){const t=badText();const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy')}catch(e){}x.remove();try{navigator.clipboard?.writeText(t).catch(()=>{})}catch(e){}S.copied=true},point(){const o=S.at?.s;do{S.at=null;at()}while(S.at.s==o)},
+slot(v){if(S.ph=='contest'){if(S.ch)S.ch.slot=+v}else S.slot=+v},
+skip(){me().k--;S.song=draw();S.slot=null;S.dl=0;S.h=[];S.ph='pass';return 1},
+buy(){snap();me().k-=3;insert(me().t,S.song);S.dl=0;S.res={k:'buy',w:S.cur};S.ph='reveal';return 1},
+ok(){snap();S.ch=null;S.dl=0;if(able().length)S.ph='contest';else settle();return 1},
+who(v){S.ch={p:+v,slot:null}},noch(){S.ch=null},reveal(){snap();settle();return 1},
+bonus(){S.bonus=!S.bonus;me().k+=S.bonus?1:-1},
+cell(v){S.dr=+v},send(){snap();sent();return 1},none(){snap();S.dr=null;sent();return 1},
+paper(){snap();S.pap=true;S.dl=0;done();return 1},
+fix(v){const [i,f]=v.split(':'),a=S.ans[i];a[f]=f=='oy'?(a.oy+1)%4:a[f]?0:1},
+sing(v){v=+v;const o=S.sg;if(o){if(S.mode=='cl')S.P[o.p].k-=o.d;if(S.mode=='bingo'&&o.d!=null)S.P[o.p].m=S.P[o.p].m.filter(x=>x!=o.d)}
+  if(o&&o.p==v){S.sg=null;return}const p=S.P[v];S.sg={p:v,d:null};
+  if(S.mode=='cl'){S.sg.d=p.k<5?1:0;p.k+=S.sg.d}if(S.mode=='bingo'){S.sg.d=freeCell(p);if(S.sg.d!=null)p.m.push(S.sg.d)}},
+next(){snap();if(S.mode=='tris'){round().forEach((d,i)=>S.P[i].s+=d)}if(over())S.ph='win';else{S.cur=nextI();turn()}return 1},
+undo(){const h=S.h.slice(),seen=S.seen,bad=S.bad,R=S.R,o=JSON.parse(h.pop());S={...o,seen,bad,h,R};if(NET){for(const r of R)seat(r);S.P.forEach(p=>p.gone=!R.some(r=>r.pid==p.pid));S.menu=false}if(S.dl)clock();return 1},
+menu(){if(NET){S.menu=true;return 1}S.rem=S.dl?Math.max(1000,S.dl-Date.now()):0;S.dl=0;S.menu=true;return 1},
+resume(){S.menu=false;if(NET)return 1;if(S.rem)S.dl=Date.now()+S.rem;S.rem=0;return 1},
+finish(){S.wait=false;if(S.ph=='rev3')round().forEach((d,i)=>S.P[i].s+=d);S.menu=false;S.h=[];S.ph='win';return 1},
+quit(){S.wait=false;S.menu=false;S.away=0;S.ph=NET?'lobby':'home';S.P=[];S.song=null;S.h=[];S.dl=0;return 1}};
+$.addEventListener('click',e=>{
+  if(e.target.closest('#blind')){S.away=1;S.h=[];save();return}
+  const b=e.target.closest('[data-do]');if(!b||b.disabled)return;const d=b.dataset.do,v=b.dataset.v;const top=act(d,v);render(top);
+  if(d=='add')document.getElementById('n'+(S.names.length-1)).focus();else if(!top)$.querySelector(`[data-do="${d}"]${v!=null?`[data-v="${v}"]`:''}`)?.focus({preventScroll:true})});
+$.addEventListener('keydown',e=>{if(e.key!='Enter'||e.target.tagName!='INPUT')return;e.preventDefault();const a=[...$.querySelectorAll('input')],n=a[a.indexOf(e.target)+1];if(e.target.id=='code'){A.join();return render(1)}n&&n.id!='code'?n.focus():e.target.blur()});
+$.addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null)S.names[+t.dataset.i]=t.value;else if(t.dataset.f)S.dr[t.dataset.f]=t.value;else if(t.dataset.me){ME.n=t.value;st(MK,ME);return}else return;save()});
+// di ritorno da Spotify: schermata neutra e vibrazione, per capirlo senza guardare
+const back=()=>{if(isG()||document.visibilityState!='visible'||S.menu||!S.away||S.ph!='pass')return;S.away=0;S.ph='heard';render(1);try{navigator.vibrate?.([120,80,120])}catch(e){}};
+document.addEventListener('visibilitychange',()=>{back();awake();if(document.visibilityState=='visible')socks.forEach(s=>s.wake())});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
+addEventListener('appinstalled',()=>{done1=true;if(S.ph=='home')render()});
+if(WEB&&document.querySelector('link[rel=manifest]')&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{if(!S.dl||!['place','ans','pickb'].includes(S.ph))return;const r=Math.ceil((S.dl-Date.now())/1000);if(r<=0){if(isG()){S.dl=0;if(S.ph!='place'&&meI()>=0&&(S.ed||!got().includes(meI())))act('send');return render()}if(NET&&S.ph!='place'){if(r==0&&S.ed&&meI()>=0&&!got().includes(meI())){act('send');render()}if(r>-2)return}return NET?(S.ph=='place'?(snap(),S.dl=0,S.slot=null,S.ch=null,settle()):A.odone(),render(1)):expire()}const n=document.getElementById('tm');if(n)n.textContent=Math.max(0,r)},250);
+/* ==== Ognuno sul suo telefono ====
+   Il telefono di chi crea la partita comanda: tiene lo stato vero e avvia la musica.
+   Gli altri ricevono lo stato e mandano le loro mosse. I messaggi passano, cifrati con il codice
+   della partita, da server MQTT pubblici: piu' di uno insieme, cosi' se uno manca basta l'altro. */
+const BR=window.__BR||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const NK='annata-net',MK='annata-me',ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},st=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch(e){}};
+const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AB[x%AB.length]).join('');
+const HUE=['#ffb52e','#ff9ccb','#6fd0f5','#9be3b0','#c9b3ff','#fff3c4'],MAXP=12;
+let ME=ld(MK)||{id:rid(12),n:'',c:rnd(HUE.length)},NET=null,JOIN=null,live=false,late=false,lost=false,prof=false,seenAt={},socks=[],key=null,topic='',lastPub='',lastRev=0,hostAt=0,recvT=0;
+{const o=ld(NK);if(WEB&&o&&o.code&&Date.now()-o.t<432e5)NET=o}
+const saveN=()=>{if(NET){NET.t=Date.now();st(NK,NET)}else st(NK,null)};
+const isH=()=>NET&&NET.role=='host',isG=()=>NET&&NET.role=='guest',meI=()=>S.P.findIndex(p=>p.pid==ME.id);
+const hashCode=()=>{const m=/^#([A-Z0-9]{6})$/i.exec(location.hash);return m?m[1].toUpperCase():null};
+const roomUrl=()=>location.origin+location.pathname+'#'+NET.code;
+const cleanN=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,18);
+
+/* -- cifratura -- */
+const te=new TextEncoder(),td=new TextDecoder(),sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)));
+async function setKey(code){key=await crypto.subtle.importKey('raw',await sha('annata-chiave-'+code),'AES-GCM',false,['encrypt','decrypt']);
+  topic='annata-gioco/'+[...await sha('annata-stanza-'+code)].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function enc2(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(o)))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r}
+const dec2=async u=>JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))));
+
+/* -- MQTT essenziale su WebSocket -- */
+const u16=s=>{const b=typeof s=='string'?te.encode(s):s;return [b.length>>8,b.length&255,...b]};
+const pkt=(h,body)=>{let n=body.length;const l=[];do{let b=n%128;n=n>>7;if(n)b|=128;l.push(b)}while(n);const r=new Uint8Array(1+l.length+body.length);r[0]=h;r.set(l,1);r.set(body,1+l.length);return r};
+class Sock{
+  constructor(url,subs,on,up){Object.assign(this,{url,subs,on,up,ok:false,dead:false,wait:1000});this.open()}
+  open(){if(this.dead)return;clearTimeout(this.tm);this.ok=false;let w;try{w=this.w=new WebSocket(this.url,'mqtt')}catch(e){return this.again()}
+    w.binaryType='arraybuffer';let buf=new Uint8Array(0);this.heard=Date.now();
+    w.onopen=()=>w.send(pkt(0x10,[...u16('MQTT'),4,2,0,60,...u16('an'+rid(16))]));
+    w.onmessage=e=>{this.heard=Date.now();const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
+      for(;;){if(buf.length<2)return;let i=1,m=1,l=0,x;do{if(i>=buf.length)return;x=buf[i++];l+=(x&127)*m;m*=128}while(x&128);if(buf.length<i+l)return;
+        const h=buf[0],d=buf.slice(i,i+l);buf=buf.slice(i+l);
+        if(h>>4==2&&d[1]==0){this.ok=true;this.wait=1000;w.send(pkt(0x82,[0,1,...this.subs.flatMap(t=>[...u16(t),0])]));this.up()}
+        else if(h>>4==3){const n=d[0]<<8|d[1];this.on(td.decode(d.slice(2,2+n)),d.slice(2+n+((h&6)?2:0)),!!(h&1))}}};
+    w.onclose=()=>{if(this.w==w){this.ok=false;this.again();nview()}}}
+  again(){if(this.dead)return;clearTimeout(this.tm);this.tm=setTimeout(()=>this.open(),this.wait);this.wait=Math.min(this.wait*1.7,15000)}
+  pub(t,p,keep){if(this.ok&&this.w.readyState==1)try{const h=u16(t),b=new Uint8Array(h.length+p.length);b.set(h);b.set(p,h.length);this.w.send(pkt(keep?0x31:0x30,b))}catch(e){}}
+  ping(){if(this.ok){if(Date.now()-this.heard>45000){try{this.w.close()}catch(e){}this.w=null;return this.again()}try{this.w.send(new Uint8Array([0xC0,0]))}catch(e){}}}
+  wake(){if(!this.w||this.w.readyState>1){this.wait=1000;this.open()}else this.ping()}
+  end(){this.dead=true;clearTimeout(this.tm);try{this.w.close()}catch(e){}}}
+const up=()=>socks.some(s=>s.ok),send=(t,p,keep)=>socks.forEach(s=>s.pub(topic+t,p,keep));
+async function link(){socks.forEach(s=>s.end());socks=[];lastPub='';await setKey(NET.code);const c=NET.code;
+  setTimeout(()=>{late=true;nview()},12000);
+  socks=BR.map(b=>new Sock(b,[isH()?topic+'/g/+':topic+'/s'],(t,d,k)=>{if(!d.length)return;dec2(d).then(m=>{if(NET&&NET.code==c)isH()?fromGuest(m,k):fromHost(m)}).catch(()=>{})},()=>{isH()?pub(true):NET.join&&say();nview()}))}
+
+/* -- lato di chi crea la partita -- */
+const shown=()=>['reveal','rev3','revb','win'].includes(S.ph),got=()=>isG()?S.got||[]:Object.keys(S.ans||{}).map(Number);
+const actv=()=>S.P.map((p,i)=>i).filter(i=>!S.P[i].gone),allIn=()=>{const g=got();return actv().every(i=>g.includes(i))};
+function pub(force){if(!isH()||!key)return;const p={};
+  for(const k of ['ph','mode','blind','imp','goal','rounds','lines','gens','from','P','R','cur','n','slot','ch','res','bonus','ev','sg','k','src'])p[k]=S[k];
+  if(shown()){p.song=S.song;p.ans=S.ans}p.got=got();
+  const o={S:p,ack:NET.ack,out:Object.keys(NET.out),off:S.R.filter(x=>x.pid!=ME.id&&!isOn(x.pid)).map(x=>x.pid),host:ME.id};
+  const j=JSON.stringify(o);if(j==lastPub&&!force)return;lastPub=j;
+  o.rev=NET.rev=Math.max(Date.now(),(NET.rev||0)+1);o.rem=S.dl?S.dl-Date.now():0;saveN();const c=NET.code;enc2(o).then(u=>{if(NET&&NET.code==c)send('/s',u,true)})}
+const isOn=p=>Date.now()-(seenAt[p]||0)<40000;
+const uniq=(n,pid)=>{let x=n,i=2;while(S.R.some(r=>r.pid!=pid&&r.n.toLowerCase()==x.toLowerCase()))x=n.slice(0,15)+' '+i++;return x};
+const seatP=r=>({n:r.n,c:r.c,pid:r.pid,t:[],k:2,s:0,b:[],m:[]});
+// chi entra a partita iniziata parte da zero, con la sua carta o cartella
+function seat(r){if(['home','lobby'].includes(S.ph)||(r.pid==ME.id&&!S.blind))return;const p=S.P.find(p=>p.pid==r.pid);
+  if(p){p.gone=false;p.n=r.n;p.c=r.c;return}const q=seatP(r);if(S.mode=='cl')q.t=[draw()];if(S.mode=='bingo')q.b=newCard();S.P.push(q)}
+function put(pid,n,c){n=uniq(cleanN(n)||'Giocatore',pid);c=(c|0)%HUE.length;let r=S.R.find(x=>x.pid==pid);if(!r){if(S.R.length>=MAXP)return false;r={pid};S.R.push(r)}r.n=n;r.c=c;seat(r);return true}
+function drop(pid){S.R=S.R.filter(r=>r.pid!=pid);NET.out[pid]=Date.now();const p=S.P.find(p=>p.pid==pid);if(p)p.gone=true}
+function fromGuest(m,old){if(!m||typeof m.pid!='string'||m.pid==ME.id||!/^[A-Z0-9]{12}$/.test(m.pid))return;const a=S.ph,n=S.n;
+  if(NET.out[m.pid]){if(!(m.j>NET.out[m.pid]))return;delete NET.out[m.pid]}
+  if(!old)seenAt[m.pid]=Date.now();
+  const r=S.R.find(x=>x.pid==m.pid),sig=cleanN(m.n)+'|'+m.c;
+  if(!r||NET.sig[m.pid]!=sig){if(!put(m.pid,m.n,m.c))return;NET.sig[m.pid]=sig}
+  for(const q of Array.isArray(m.q)?m.q:[]){if(!(q.i>(NET.ack[m.pid]||0)))continue;NET.ack[m.pid]=q.i;
+    if(q.d=='leave'){drop(m.pid);break}
+    if(q.n!==S.n||q.ph!==S.ph)continue;const i=S.P.findIndex(p=>p.pid==m.pid);
+    if(can(q.d,q.v,i,false)){try{A[q.d](q.v,i)}catch(e){}}}
+  saveN();if(!S.menu&&(a!=S.ph||n!=S.n))render(1);else nview()}
+
+/* -- lato di chi entra -- */
+let queue=[];
+function fromHost(m){if(!m||!(m.rev>lastRev))return;
+  if(m.end){lastRev=m.rev;return leave('La partita è stata chiusa.')}
+  lastRev=m.rev;hostAt=Date.now();queue=queue.filter(q=>q.i>(m.ack[ME.id]||0));
+  if(m.out.includes(ME.id)&&!(NET.j>recvT&&Date.now()-NET.j<15000))return leave('Non fai più parte di questa partita.');
+  const o=m.S,first=!live,ph=S.ph,n=S.n,k=S.k;live=true;late=false;
+  S={...fresh(),dr:S.dr,ed:S.ed,cust:S.cust,menu:S.menu,...o,song:o.song||null,ans:o.ans||{},off:m.off,host:m.host,dl:m.rem?Date.now()+m.rem:0};
+  if(first&&NET.dr&&NET.dr.k==o.k){S.dr=NET.dr.dr;S.ed=false}
+  else if(o.k!=k||first){S.ed=true;S.dr=o.mode=='tris'?{t:'',a:'',y:''}:null}
+  if(!S.menu&&(first||ph!=S.ph||n!=S.n))render(1);else nview()}
+let sayT=0;
+function say(){if(!isG()||!key)return;clearTimeout(sayT);const c=NET.code;enc2({pid:ME.id,n:ME.n,c:ME.c,j:NET.j,q:queue}).then(u=>{if(NET&&NET.code==c)send('/g/'+ME.id,u,true)});if(queue.length)sayT=setTimeout(say,2500)}
+let qi=0;const push=(d,v)=>{qi=Math.max(qi+1,Date.now());queue.push({i:qi,d,v,n:S.n,ph:S.ph});say()};
+function leave(msg){socks.forEach(s=>s.end());socks=[];NET=null;live=false;queue=[];S=load();S.msg=msg;S.tour=9;if(!V[S.ph]||S.ph=='lobby')S.ph='home';saveN();try{history.replaceState(null,'',location.pathname)}catch(e){}render(1)}
+
+/* -- chi puo' fare cosa -- */
+const LOCAL=new Set(['menu','resume','cust','cell','edit','pc','prof','pok','tour','skiptour','tnext','tback','share','install','exit','help']);
+const SETT=['mode','goal','rounds','lines','gen','from','imp'];
+function can(d,v,i,h){if(h&&LOCAL.has(d))return true;const mine=i>=0&&(i==S.cur||(h&&S.help));
+  switch(S.ph){
+  case 'lobby':return SETT.includes(d)||(h&&['blind','start','kick','close'].includes(d));
+  case 'place':if(h&&['mtog','mre','mskip','undo'].includes(d))return true;return ['slot','ok','skip','buy'].includes(d)&&(i==S.cur||(h&&S.help));
+  case 'contest':if(h&&['mtog','mre'].includes(d))return true;return d=='who'?+v==i&&able().includes(i)&&!S.ch:d=='slot'||d=='noch'?!!S.ch&&(S.ch.p==i||h):d=='reveal'?h||(S.ch?S.ch.p==i&&S.ch.slot!=null:i==S.cur):h&&d=='undo';
+  case 'ans':case 'pickb':if(h&&d[0]=='m')return true;return d=='oans'?i>=0:d=='odone'?h||(i>=0&&allIn()):h&&['send','none','undo'].includes(d);
+  case 'reveal':case 'rev3':case 'revb':return ['bonus','fix','sing'].includes(d)||(h&&['next','wrong','undo'].includes(d));
+  case 'win':return h}
+  return h}
+const canMe=(d,v)=>{if(LOCAL.has(d))return true;if(S.menu)return isH();if(d=='send'||d=='none')return true;return can(d,v,meI(),isH())};
+const OPT=new Set([...SETT,'slot','who','noch','fix','bonus','sing','oans']);
+function act(d,v){
+  if(!NET)return A[d](v);
+  if(d=='send'||d=='none'){const i=meI();v=S.mode=='tris'?{...S.dr}:{c:d=='none'?null:S.dr};d='oans';S.ed=false;if(isG()){NET.dr={k:S.k,dr:S.dr};saveN()}}
+  if(isH()||LOCAL.has(d))return A[d](v,meI());
+  if(OPT.has(d))A[d](v,meI());push(d,v);return d=='oans'}
+Object.assign(A,{
+net(v){S.online=!!v},
+pc(v){ME.c=+v;st(MK,ME);if(NET&&!prof){}},
+prof(){prof=!prof;if(prof)S.menu=false;return 1},
+pok(){if(!cleanN(ME.n))return;ME.n=cleanN(ME.n);st(MK,ME);prof=false;if(isH())put(ME.id,ME.n,ME.c);else say();return 1},
+create(){if(!cleanN(ME.n)){S.msg='Scrivi il tuo nome.';return}ME.n=cleanN(ME.n);st(MK,ME);S.msg='';NET={role:'host',code:rid(6),ack:{},out:{},sig:{},rev:0};S.R=[];S.P=[];S.h=[];S.song=null;S.dl=0;S.menu=false;S.ph='lobby';put(ME.id,ME.n,ME.c);saveN();link();return 1},
+join(){const c=cleanN((document.getElementById('code')||{}).value).toUpperCase().replace(/\s/g,'');if(!/^[A-Z0-9]{6}$/.test(c)){S.msg='Il codice ha 6 caratteri.';return}S.msg='';JOIN=c;return 1},
+nojoin(){JOIN=null;S.msg='';try{history.replaceState(null,'',location.pathname)}catch(e){}return 1},
+enter(){if(!cleanN(ME.n)){S.msg='Scrivi il tuo nome.';return}ME.n=cleanN(ME.n);st(MK,ME);const c=JOIN;JOIN=null;live=false;late=false;lastRev=0;queue=[];NET={role:'guest',code:c,join:true,j:Date.now()};S=fresh();saveN();link();return 1},
+exit(){if(isH()){NET.rev=Date.now()+1;enc2({end:true,rev:NET.rev}).then(u=>{send('/s',u,true);const o=socks;socks=[];setTimeout(()=>{o.forEach(s=>s.end())},1500)});NET=null;saveN();S.menu=false;S.ph='home';S.P=[];S.R=[];S.song=null;S.h=[];S.dl=0;try{history.replaceState(null,'',location.pathname)}catch(e){}return 1}
+  push('leave');const o=socks;socks=[];setTimeout(()=>o.forEach(s=>s.end()),2500);
+  // l'ultimo messaggio parte prima di chiudere
+  enc2({pid:ME.id,n:ME.n,c:ME.c,j:NET.j,q:queue}).then(u=>o.forEach(k=>k.pub(topic+'/g/'+ME.id,u,true)));leave('');return 1},
+close(){return A.exit()},kick(v){drop(v)},help(){S.help=true},edit(){S.ed=true;return 1},
+oans(v,i){if(!v||typeof v!='object')return;const s=x=>String(x==null?'':x).slice(0,80);
+  if(isH())S.ans={...S.ans,[i]:S.mode=='tris'?{t:s(v.t),a:s(v.a),y:s(v.y).replace(/\D/g,'').slice(0,4)}:{c:Number.isInteger(v.c)&&v.c>=0&&v.c<9&&!S.P[i].m.includes(v.c)?v.c:null}};
+  else S.got=[...new Set([...(S.got||[]),i])];return 1},
+odone(){snap();S.dl=0;for(const i of plays())if(!S.ans[i])S.ans[i]=S.mode=='tris'?{t:'',a:'',y:''}:{c:null};done();return 1}});
+
+/* -- schermate -- */
+const av=(r,x)=>`<i class="av${x||''}" style="background:${HUE[(r.c|0)%HUE.length]}">${esc((r.n||'?')[0].toUpperCase())}</i>`;
+const profBox=()=>`<label>Il tuo nome<input id="pn" data-me="1" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Come ti chiami?" value="${esc(ME.n)}"></label><div class="row pcs" role="group" aria-label="Il tuo colore">${HUE.map((h,i)=>`<button data-do="pc" data-v="${i}" aria-pressed="${ME.c==i}" aria-label="Colore ${i+1}" style="background:${h}">${ME.c==i?'✓':''}</button>`).join('')}</div>`;
+const msg=()=>S.msg?`<p class="ev" role="alert">${esc(S.msg)}</p>`:'';
+const hostN=()=>esc((S.R.find(r=>r.pid==(isH()?ME.id:S.host))||{n:'chi ha creato la partita'}).n);
+const lv=(i,h)=>`<div data-live id="lv${i}">${h}</div>`;
+const who=()=>{const g=got(),a=actv(),y=a.filter(i=>g.includes(i)),n=a.filter(i=>!g.includes(i));return `<div class="sec"><h2>${y.length} su ${a.length} hanno risposto</h2><div class="ppl">${a.map(i=>`<span class="${g.includes(i)?'':'dim'}">${av(S.P[i])}${esc(S.P[i].n)}${g.includes(i)?' ✓':''}</span>`).join('')}</div></div>`};
+const qr=()=>window.qrcode?(()=>{const q=qrcode(0,'M');q.addData(roomUrl());q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return `<svg class="qr" viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="Codice QR per entrare"><rect x="-3" y="-3" width="${n+6}" height="${n+6}" rx="2" fill="#fff"/><path d="${d}" fill="#210a0d"/></svg>`})():(needQR(),'');
+let qrl=false;const needQR=()=>{if(qrl)return;qrl=true;const s=document.createElement('script');s.src='qr.js';s.onload=()=>nview();document.head.append(s)};
+const netSt=()=>up()?'':'<p class="ev">Mi collego… Controlla la connessione a internet.</p>';
+const last=o=>o.replace(/^.*?<\/div>/s,'');
+const cover=(h,p,s)=>`<div class="hand"><h1>${h}</h1><p>${p}</p></div>`+(s||'');
+const waitMusic=()=>bar()+evBox()+(S.mode=='cl'?`<h2>Tocca a ${esc(me().n)}</h2>`:'')+vinyl(1,'Ascolta')+`<h1>Orecchie pronte</h1><p>${hostN()} fa partire la canzone. ${S.mode=='cl'?'':'Poi potrai scrivere la risposta.'}</p>`+board();
+const hostGone=()=>lv('h',isG()&&Date.now()-hostAt>45000?`<p class="ev">Il telefono di ${hostN()} non risponde. Appena torna nel gioco si riprende da qui.</p>`:'');
+const O={
+lobby(){const h=isH(),n=pool().length,k=S.R.length,min=S.blind?2:2;
+  if(prof)return `<h1>Il tuo profilo</h1>${profBox()}`+ft('<button class="go" data-do="pok">Salva</button>');
+  return lv('n',netSt())+`<div class="bar"><h1>${h?'Invita gli altri':'Ci sei!'}</h1><button data-do="exit">${h?'Chiudi':'Esci'}</button></div>
+<div class="sec inv">${h?qr():''}<p>Codice della partita</p><span class="y">${NET.code}</span><button class="spot" data-do="share">${S.shared?'Link copiato':'Manda il link'}</button></div>
+<h2>Giocatori: ${k}</h2><div class="sec ppl2">${S.R.map(r=>`<div class="row"><span>${av(r)}${esc(r.n)}${r.pid==(h?ME.id:S.host)?`<small>${S.blind?'mette la musica':'solo DJ'}</small>`:(h?!isOn(r.pid):(S.off||[]).includes(r.pid))?'<small>non collegato</small>':''}</span>${r.pid==ME.id?'<button data-do="prof">Modifica</button>':h?`<button data-do="kick" data-v="${r.pid}" aria-label="Togli ${esc(r.n)}">Togli</button>`:''}</div>`).join('')}${S.R.some(r=>r.pid==ME.id)?'':'<p>Ti aggiungo appena il telefono di chi ha creato la partita risponde…</p>'}</div>
+${sett()}<p>Le impostazioni le può cambiare chiunque.</p>`+hostGone()+
+  ft(h?`${n<30?`<p>${n} canzoni: ne servono almeno 30. Aggiungi generi o anni.</p>`:k<min?'<p>Serve almeno un altro giocatore.</p>':''}<button class="go" data-do="start" ${n<30||k<min?'disabled':''}>Inizia a giocare</button>`:`<p class="wt">Aspettiamo che ${hostN()} dia il via.</p>`)},
+join(){return `<div class="hd"><h1>Annata</h1>${vinyl(0,'Lato A')}</div><h2>Entra nella partita ${esc(JOIN)}</h2>${msg()}${profBox()}<p>Scrivi il tuo nome e scegli un colore. Le canzoni partono dal telefono di chi ti ha invitato: tu rispondi da qui.</p><button data-do="nojoin">Non ora</button>`+ft('<button class="go" data-do="enter">Entra</button>')},
+wait(){return cover(late?'Non trovo la partita':'Mi collego…',late?`Codice ${NET.code}. Controlla la connessione e che chi l'ha creata abbia il gioco aperto. Continuo a cercare.`:`Partita ${NET.code}`)+ft('<button data-do="exit">Esci</button>')},
+pass(){return isH()?S.blind?V.pass():V.dj():waitMusic()},heard(){return isH()?V.heard():waitMusic()},dj(){return isH()?V.dj():waitMusic()},
+place(){const i=meI();if(i==S.cur||(isH()&&S.help))return V.place();
+  return bar(1)+evBox()+(S.dl?timer():'')+`<h1>Tocca a ${esc(me().n)}</h1><p>Sta scegliendo dove mettere la canzone nella sua linea del tempo.</p>${tl(me().t,'ro')}${isH()?`<button data-do="help">Scegli al posto di ${esc(me().n)}</button>`:''}${board()}`+hostGone()+ft('')},
+contest(){return V.contest()},
+ans(){const i=meI(),d=S.dr||{t:'',a:'',y:''},s=i<0||(got().includes(i)&&!S.ed),top=bar(1)+evBox()+timer();
+  const go=allIn()?'<button class="go" data-do="odone">Scopri la canzone</button>':isH()?'<button data-do="odone">Scopri senza aspettare gli altri</button>':'<p class="wt">Aspettiamo gli altri…</p>';
+  if(s)return top+`<h1>${i<0?'Gli altri rispondono':'Risposta inviata'}</h1>${i<0?'':S.mode=='tris'?`<div class="sec mya"><p>Titolo: <b>${esc(d.t||'vuoto')}</b></p><p>Artista: <b>${esc(d.a||'vuoto')}</b></p><p>Anno: <b>${esc(d.y||'vuoto')}</b></p></div>`:`<div class="sec mya"><p>${d&&S.dr!=null?'La tua casella: <b>'+cname(S.P[i].b[S.dr])+'</b>':'Hai passato.'}</p></div>`}${i<0?'':'<button data-do="edit">Modifica la risposta</button>'}${lv('w',who())}${hostGone()}`+ft(lv('g',go));
+  if(S.mode=='tris')return top+`<h1>Che canzone è?</h1><p>Se non sai qualcosa, lascialo vuoto.</p>
+<label>Titolo<input id="at" enterkeyhint="next" data-f="t" maxlength="80" autocomplete="off" autocapitalize="sentences" spellcheck="false" value="${esc(d.t)}"></label><label>Artista<input id="aa" enterkeyhint="next" data-f="a" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(d.a)}"></label><label>Anno<input id="ay" enterkeyhint="done" data-f="y" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(d.y)}"></label>${lv('w',who())}`+ft('<button class="go" data-do="send">Invia la risposta</button>');
+  return top+`<h1>Scegli la casella</h1><p>Quale casella è giusta per questa canzone?</p>${grid(S.P[i],{go:1,sel:S.dr})}<button data-do="none">Nessuna, passo</button>${lv('w',who())}`+ft(`<button class="go" data-do="send" ${S.dr==null?'disabled':''}>${S.dr==null?'Scegli una casella':'Invia la risposta'}</button>`)},
+pickb(){return O.ans()},
+menu(){const h=isH();return `<h1>Menu</h1><div class="sec inv"><p>Codice della partita</p><span class="y">${NET.code}</span><button class="spot" data-do="share">${S.shared?'Link copiato':'Invita qualcuno'}</button></div>
+${h?'<button data-do="again">Ricomincia da capo</button><button data-do="finish">Termina ora e vedi la classifica</button><button data-do="quit">Torna alla sala d\'attesa</button><button data-do="exit">Chiudi la partita per tutti</button><p>Se ricominci o torni in sala, i punteggi si perdono. I giocatori restano collegati.</p>':'<button data-do="exit">Esci dalla partita</button>'}<h2>${MODE[S.mode][0]}</h2><div class="sec">${table()}</div>`+ft('<button class="go" data-do="resume">Continua la partita</button>')}
+};
+// titolo vuoto in fondo: si spiega chi deve fare la prossima mossa
+const waitT=()=>S.ph=='place'?`Aspettiamo ${esc(me().n)}.`:S.ph=='contest'?S.ch?`${esc(S.P[S.ch.p].n)} sta contestando.`:`${esc(me().n)} o ${hostN()} scoprono l'anno.`:S.ph=='win'?`${hostN()} può far partire la rivincita.`:['reveal','rev3','revb'].includes(S.ph)?`${hostN()} fa partire la prossima canzone.`:'';
+function prune(root){if(!NET||JOIN)return;root.querySelectorAll('[data-do]').forEach(b=>{const d=b.dataset.do;if(canMe(d,b.dataset.v))return;if(d=='slot'&&b.classList.contains('on')||d=='fix'){b.disabled=true;b.style.opacity=1}else b.remove()});
+  const f=root.querySelector('.ft');if(f&&!f.textContent.trim()){const t=waitT();t?f.innerHTML=`<p class="wt">${t}</p>`:f.remove()}}
+const view=()=>JOIN&&!NET?O.join():NET?isG()&&!live?O.wait():S.menu?O.menu():(O[S.ph]||V[S.ph])():V[S.menu?'menu':S.wait?'hand':S.ph=='home'&&S.tour<TOUR.length?'tour':S.ph]();
+const paint=()=>{const t=document.createElement('template');t.innerHTML=view();prune(t.content);return t};
+let drawn='',scr='';
+const skey=()=>[JOIN,NET&&NET.role,live,S.menu,S.ph,S.n,S.k,S.ed,prof,meI()].join();
+// aggiornamento arrivato dagli altri: non deve disturbare chi sta scrivendo
+function nview(){if(!NET)return;if(isH()){save();pub()}const t=paint();if(t.innerHTML==drawn)return;const a=document.activeElement;
+  if(scr==skey()&&a&&a.tagName=='INPUT'&&$.contains(a)){t.content.querySelectorAll('[data-live]').forEach(n=>{const o=document.getElementById(n.id);if(o&&o.innerHTML!=n.innerHTML)o.innerHTML=n.innerHTML});drawn=t.innerHTML;return}
+  const op=[...$.querySelectorAll('details[open]>summary')].map(s=>s.textContent);drawn=t.innerHTML;scr=skey();$.replaceChildren(t.content);
+  $.querySelectorAll('details>summary').forEach(s=>{if(op.includes(s.textContent))s.parentNode.open=true})}
+setInterval(()=>{if(!NET)return;socks.forEach(s=>s.ping())},20000);
+setInterval(()=>{if(!NET||document.visibilityState!='visible')return;isH()?pub(true):live&&say();nview()},12000);
+addEventListener('online',()=>socks.forEach(s=>s.wake()));
+addEventListener('hashchange',()=>{const c=hashCode();if(c&&!(NET&&NET.code==c)&&!isH()){if(NET)leave('');JOIN=c;render(1)}});
+/* ==== Musica dentro il gioco: anteprime di 30 secondi di Deezer, per uso privato ====
+   Nessuna app da aprire, quindi nessun titolo da leggere. Se un brano non c'e' se ne pesca un altro. */
+const AU=new Audio();AU.loop=true;AU.preload='auto';
+let SND={id:'',st:'',t:0},want=false,swaps=0,jn=0;
+const jsonp=u=>new Promise((ok,no)=>{const n='annataDz'+(++jn),s=document.createElement('script'),end=f=>{clearTimeout(t);window[n]=()=>{};s.remove();f()},t=setTimeout(()=>end(()=>no(Error('tempo'))),9000);
+  window[n]=d=>end(()=>ok(d));s.onerror=()=>end(()=>no(Error('rete')));s.src=u+(u.includes('?')?'&':'?')+'output=jsonp&callback='+n;document.head.append(s)});
+const BADV=/\b(live|dal vivo|karaoke|instrumental|strumentale|cover|tribute|acoustic|acustic[ao]|remix|mix|rework|sped up|slowed|nightcore|8d|8-bit|lullaby|made famous|in the style|originally performed|demo|orchestra)\b/i;
+// tra i risultati si accetta solo titolo e artista giusti, preferendo la versione originale
+function choose(s,list){const cut=t=>t.replace(/\(.*?\)|\[.*?\]/g,' ').replace(/ - .*$/,' '),ts=titles(s).flatMap(t=>[t,cut(t)]).map(nz).filter(Boolean),as=[...artists(s),...(s[2].includes('/')?s[2].split('/'):[])].map(x=>nz(x).replace(/^the/,'')).filter(Boolean);
+  let best=null,bs=-1;for(const r of list||[]){if(!r||!r.preview||!r.artist)continue;const a=nz(r.artist.name).replace(/^the/,''),full=nz(r.title||''),t=nz(cut(r.title||'')||r.title||'');
+    if(!as.some(x=>x==a||(x.length>3&&a.length>3&&(a.includes(x)||x.includes(a)))))continue;
+    const eq=ts.some(x=>x==t||x==full),inc=eq||ts.some(x=>x.length>4&&(full.startsWith(x)||(t.length>4&&x.startsWith(t))));if(!inc)continue;
+    const v=BADV.test(r.title)&&!BADV.test(s[1]);if(/karaoke|tribute|made famous|in the style|originally performed/i.test(r.title+' '+r.artist.name))continue;
+    const sc=(eq?4:2)+(v?0:3)+Math.min(1,(r.rank||0)/1e6);if(sc>bs){bs=sc;best=r}}
+  return best&&{url:best.preview,ver:bs<5,title:best.title}}
+async function find(s){const q=u=>jsonp('https://api.deezer.com/search?limit=15&q='+enc(u)).then(d=>{if(d&&d.error)throw Error('limite');return d.data});
+  let r=choose(s,await q(qs(s)));if(!r||r.ver){const b=choose(s,await q(`artist:"${tidy(artists(s)[1]||s[2])}" track:"${qt(s)}"`));if(b&&(!r||!b.ver))r=b}
+  return r}
+const HEAR=['pass','place','contest','ans','pickb'],owner=()=>!isG();
+function hush(){want=false;try{AU.pause()}catch(e){}}
+function begun(){if(S.ph=='pass'){A.play();render(1)}else NET?nview():render()}
+async function sound(){want=false;try{await AU.play();SND.st='on';try{if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:'Canzone misteriosa',artist:'Annata'})}catch(e){}begun()}
+  catch(e){if(e.name=='AbortError')return;SND.st=e.name=='NotAllowedError'?'tap':'err';redo()}}
+const redo=()=>NET?nview():render();
+// prepara il brano appena si pesca, cosi' il tocco sul disco lo fa partire subito
+async function prep(){if(!inn()||!owner()||!S.song||S.ph!='pass'&&!want)return;const s=S.song,k=id(s);if(SND.id==k&&SND.st!='err'&&Date.now()-SND.t<48e4)return;
+  AU.pause();SND={id:k,st:'load',t:Date.now()};let r;
+  try{r=await find(s)}catch(e){if(SND.id==k){SND.st='err';want=false;redo()}return}
+  if(SND.id!=k||!S.song||id(S.song)!=k)return;
+  if(!r){if(S.ph=='pass'&&swaps<12){swaps++;S.song=draw();return prep()}SND.st='err';want=false;return redo()}
+  swaps=0;AU.src=r.url;SND.st='ok';if(want)sound();else redo()}
+function mind(){if(!owner())return;if(S.ph=='pass'){if(!(S.song&&SND.id==id(S.song)&&SND.st=='err'))prep()}else if(!HEAR.includes(S.ph)&&!['reveal','rev3','revb'].includes(S.ph)&&!AU.paused)hush()}
+const player=()=>!inn()||!owner()||!HEAR.includes(S.ph)||S.ph=='pass'?'':`<div data-live id="lvm"><div class="row mp"><button data-do="mtog">${AU.paused?'▶ Riprendi':'❚❚ Pausa'}</button><button data-do="mre">↺ Da capo</button>${S.ph=='contest'?'':'<button data-do="mskip">Cambia</button>'}</div></div>`;
+AU.addEventListener('error',()=>{if(AU.src&&inn()&&SND.st!='load'){SND.st='err';redo()}});
+for(const e of ['play','pause'])AU.addEventListener(e,()=>{const b=document.querySelector('[data-do=mtog]');if(b)b.textContent=AU.paused?'▶ Riprendi':'❚❚ Pausa'});
+Object.assign(A,{
+spin(){if(!S.song)return;if(SND.id==id(S.song)&&['ok','on','tap'].includes(SND.st)){AU.currentTime=0;sound()}else{want=true;if(SND.st=='err')SND.st='err';prep()}},
+mtog(){if(AU.paused){if(SND.id!=id(S.song)||!AU.src){want=true;prep()}else sound()}else AU.pause()},
+mre(){if(SND.id!=id(S.song)||!AU.src){want=true;prep()}else{AU.currentTime=0;sound()}},
+mskip(){S.song=draw();SND.id='';S.ph='pass';S.h=[];S.ans={};S.wait=false;S.dl=0;return 1},
+spoty(){S.src='';return 1}});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.ph)S={...S,...mig(d)};if(isH()&&S.ph=='home')S.ph='lobby';if(!NET&&S.ph=='lobby')S.ph='home';if(!V[S.ph]&&!O[S.ph])S=fresh();const hc=WEB&&hashCode();if(hc&&!(NET&&NET.code==hc)&&!isH()){NET=null;JOIN=hc}if(isG())S=fresh();if(NET)link();if(S.away&&S.ph=='pass'){S.away=0;S.ph='heard'}render()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+
+(async()=>{JOIN=null;NET=null;const o=document.createElement('pre');o.style.cssText='white-space:pre-wrap;font-size:11px';document.body.replaceChildren(o);const bad=[],ver=[];let ok=0,err=[],p=0;let todo=SONGS.map((s,j)=>j);
+const show=e=>{o.textContent=(e?'FINITO ':'')+p+' ok '+ok+' versioni '+ver.length+' mancanti '+bad.length+' errori '+err.length+(e?'\nMANCANTI: '+bad.join('; ')+'\nVERSIONI: '+ver.join('; ')+'\nERRORI: '+err.join('; '):'')};
+const w=async()=>{while(todo.length){const j=todo.shift(),s=SONGS[j];let r,t=0;for(;;){try{r=await find(s);break}catch(e){if(++t>6){r='e';break}await new Promise(z=>setTimeout(z,1500*t))}}p++;if(r==='e')err.push(id(s));else if(!r)bad.push(id(s));else{ok++;if(r.ver)ver.push(id(s)+' > '+r.title)}show();await new Promise(z=>setTimeout(z,420))}};
+await Promise.all([w(),w(),w(),w()]);show(1)})();}
+</script></body></html>
