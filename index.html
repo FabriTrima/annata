@@ -1521,14 +1521,14 @@ const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone
 let bip=null,how=false,done1=false;
 const inst=()=>!WEB||APP?'':done1?'<p><b>Fatto: cerca Annata tra le icone del telefono.</b></p>':`<button data-do="install" aria-expanded="${how}">Metti l'icona sulla schermata Home</button>${how?`<div class="sec"><ol>${(IOS?['Apri questa pagina in Safari.','Tocca il pulsante Condividi, il quadrato con la freccia in su.','Scegli «Aggiungi alla schermata Home», poi «Aggiungi».']:/Android/i.test(navigator.userAgent)?['Apri questa pagina in Chrome.','Tocca i tre puntini in alto a destra.','Scegli «Aggiungi a schermata Home» o «Installa app» e conferma.']:['Apri questa pagina in Chrome o Edge.','Tocca l\'icona di installazione nella barra dell\'indirizzo.','Conferma con «Installa».']).map(x=>`<li>${x}</li>`).join('')}</ol></div>`:''}`;
 const TOUR=[TOP?['Fate partire la musica','Tocca il disco giallo e la canzone parte, 30 secondi che si ripetono.','Il titolo resta nascosto a tutti, anche a chi la avvia. Non serve aprire altre app.','Preferite la canzone intera? In Personalizza potete scegliere Spotify.']:['Fate partire la musica','Tieni lo schermo lontano da tutti, anche da te, e tocca il disco giallo.','Spotify si apre e la canzone parte. Torna indietro senza guardare e nessuno vede il titolo.','Serve l\'app Spotify, meglio se Premium.'],
-WEB?['Rispondete dal vostro telefono','Chi mette la musica crea la partita e manda il link. Gli altri entrano con nome e colore.','Tutti scrivono insieme e possono cambiare la risposta finché non si scopre la canzone.','Avete un telefono solo? Si può giocare anche così, passandoselo.']:['Indovinate, uno alla volta','Il telefono passa di mano. Prima di ogni turno compare il nome di chi deve prenderlo.','Così nessuno vede le risposte degli altri.'],
+WEB?['Rispondete dal vostro telefono','Uno crea la partita e manda il link. Gli altri entrano con nome e colore, e chiunque può far partire la musica.','Tutti scrivono insieme e possono cambiare la risposta finché non si scopre la canzone.','Avete un telefono solo? Si può giocare anche così, passandoselo.']:['Indovinate, uno alla volta','Il telefono passa di mano. Prima di ogni turno compare il nome di chi deve prenderlo.','Così nessuno vede le risposte degli altri.'],
 ['Scegliete come giocare',...Object.values(MODE).map(m=>`<b>${m[0]}.</b> ${m[1]}`)]];
 const summ=()=>[NET?null:inn()?'musica nel gioco':S.blind?'Alla cieca':'DJ a turno',S.mode=='cl'?S.goal+' carte':S.mode=='tris'?S.rounds+' canzoni':LG[S.lines].toLowerCase(),S.gens.length==Object.keys(G).length?'tutti i generi':N1(S.gens.length,'genere','generi'),'dal '+S.from,'imprevisti '+(S.imp?'sì':'no')].filter(Boolean).join(', ');
 const ON=()=>WEB&&S.online;
 const sett=()=>`<h2>Modalità</h2><div class="row seg">${Object.keys(MODE).map(k=>`<button data-do="mode" data-v="${k}" aria-pressed="${S.mode==k}">${MODE[k][0]}</button>`).join('')}</div>
 <details><summary>${MODE[S.mode][1]}</summary><ol>${RULES[S.mode].map(r=>`<li>${r}</li>`).join('')}</ol></details>
 <button class="md" data-do="cust" aria-expanded="${S.cust}"><b>${S.cust?'Chiudi impostazioni':'Personalizza'}</b><span>${summ()}</span></button>
-${S.cust?`${isH()?`<h2>Da dove parte la musica?</h2><div class="tl">${TOP?`<button class="md" data-do="blind" data-v="in" aria-pressed="${inn()}"><b>Dentro il gioco</b><span>Tocchi il disco e la canzone parte qui, 30 secondi che si ripetono. Nessuno vede il titolo. Anteprime di Deezer, solo per uso privato tra amici e in famiglia.</span></button>`:''}<button class="md" data-do="blind" data-v="1" aria-pressed="${!inn()&&!!S.blind}"><b>Spotify, alla cieca</b><span>Avvii le canzoni senza guardare lo schermo: il titolo resta nascosto anche a te.</span></button><button class="md" data-do="blind" data-v="" aria-pressed="${!S.blind}"><b>Spotify, faccio solo il DJ</b><span>Vedi titolo e anno e scegli il punto da cui farla partire. Non giochi.</span></button></div>`:''}
+${S.cust?`${isH()?`<h2>Da dove parte la musica?</h2><div class="tl">${TOP?`<button class="md" data-do="blind" data-v="in" aria-pressed="${inn()}"><b>Dentro il gioco</b><span>Si tocca il disco e la canzone parte da quel telefono, 30 secondi che si ripetono. Nessuno vede il titolo. Anteprime di Deezer, solo per uso privato tra amici e in famiglia.</span></button>`:''}<button class="md" data-do="blind" data-v="1" aria-pressed="${!inn()&&!!S.blind}"><b>Spotify, alla cieca</b><span>Avvii le canzoni senza guardare lo schermo: il titolo resta nascosto anche a te.</span></button><button class="md" data-do="blind" data-v="" aria-pressed="${!S.blind}"><b>Spotify, faccio solo il DJ</b><span>Vedi titolo e anno e scegli il punto da cui farla partire. Non giochi.</span></button></div>`:''}
 <h2>Imprevisti</h2><button class="md" data-do="imp" aria-pressed="${!!S.imp}"><b>Carte imprevisto: ${S.imp?'sì':'no'}</b><span>Circa una canzone su tre arriva con un effetto a sorpresa.</span></button>
 <h2>${S.mode=='cl'?'Carte per vincere':S.mode=='tris'?'Quante canzoni':'Per vincere serve'}</h2>${S.mode=='cl'?chips('goal',[5,7,10].map(x=>[x,x]),S.goal):S.mode=='tris'?chips('rounds',[5,10,15,20].map(x=>[x,x]),S.rounds):chips('lines',Object.entries(LG),S.lines)}
 <h2>Generi</h2><div class="row chips">${Object.keys(G).map(k=>`<button data-do="gen" data-v="${k}" aria-pressed="${S.gens.includes(k)}">${G[k]}</button>`).join('')}</div>
@@ -1539,12 +1539,12 @@ tour(){const t=TOUR[S.tour];return `<div class="bar"><strong>${S.tour+1} di ${TO
 hand(){const n=esc(S.P[first()].n);return bar(S.mode!='cl')+`<div class="hand"><p>Passa il telefono a</p><h1>${n}</h1><p>${S.ev=='lampo'?'Il tempo parte quando tocchi il pulsante.':'Gli altri non guardino lo schermo.'}</p></div>`+ft(`<button class="go" data-do="here">Sono ${n}, ci sono</button>`)},
 home(){const nb=Object.keys(S.bad).length;const n=pool().length;return `<div class="hd"><h1>Annata</h1>${vinyl(0,'Lato A')}</div>
 ${msg()}${WEB?`<h2>Come giocate?</h2><div class="row seg">${[[1,'Ognuno sul suo telefono'],['','Un solo telefono']].map(([v,l])=>`<button data-do="net" data-v="${v}" aria-pressed="${!!S.online==!!v}">${l}</button>`).join('')}</div>`:''}
-${ON()?`<h2>Il tuo profilo</h2>${profBox()}<p>Crei la partita, mandi il link agli altri e metti tu le canzoni. Ognuno risponde dal proprio telefono.</p><div class="row"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Codice della partita" placeholder="Hai un codice?"><button data-do="join">Entra</button></div>`:`<h2>Modalità</h2><div class="row seg">${Object.keys(MODE).map(k=>`<button data-do="mode" data-v="${k}" aria-pressed="${S.mode==k}">${MODE[k][0]}</button>`).join('')}</div>
+${ON()?`<h2>Il tuo profilo</h2>${profBox()}<p>Crei la partita e mandi il link agli altri. Ognuno risponde dal proprio telefono e chiunque può far partire la musica.</p><div class="row"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Codice della partita" placeholder="Hai un codice?"><button data-do="join">Entra</button></div>`:`<h2>Modalità</h2><div class="row seg">${Object.keys(MODE).map(k=>`<button data-do="mode" data-v="${k}" aria-pressed="${S.mode==k}">${MODE[k][0]}</button>`).join('')}</div>
 <details><summary>${MODE[S.mode][1]}</summary><ol>${RULES[S.mode].map(r=>`<li>${r}</li>`).join('')}</ol></details>
 <h2>Chi gioca?</h2><div class="tl">${S.names.map((x,i)=>`<div class="row"><input id="n${i}" data-i="${i}" maxlength="18" autocomplete="off" aria-label="Nome giocatore o squadra ${i+1}" placeholder="Giocatore o squadra ${i+1}" value="${esc(x)}">${S.names.length>2?`<button style="flex:0 0 auto" data-do="del" data-v="${i}" aria-label="Togli giocatore ${i+1}">Togli</button>`:''}</div>`).join('')}
 ${S.names.length<8?'<button data-do="add">Aggiungi giocatore</button>':''}</div>
 <button class="md" data-do="cust" aria-expanded="${S.cust}"><b>${S.cust?'Chiudi impostazioni':'Personalizza'}</b><span>${summ()}</span></button>
-${S.cust?`<h2>Da dove parte la musica?</h2><div class="tl">${TOP?`<button class="md" data-do="blind" data-v="in" aria-pressed="${inn()}"><b>Dentro il gioco</b><span>Tocchi il disco e la canzone parte qui, 30 secondi che si ripetono. Nessuno vede il titolo. Anteprime di Deezer, solo per uso privato tra amici e in famiglia.</span></button>`:''}<button class="md" data-do="blind" data-v="1" aria-pressed="${!inn()&&!!S.blind}"><b>${TOP?'Spotify, alla cieca':'Alla cieca, giocano tutti'}</b><span>Il titolo resta nascosto. Si avvia senza guardare lo schermo e la canzone parte dall'inizio.</span></button><button class="md" data-do="blind" data-v="" aria-pressed="${!S.blind}"><b>${TOP?'Spotify, DJ a turno':'DJ a turno'}</b><span>Il DJ vede il titolo e salta quella canzone. Si usano tutti i brani, da un punto a caso.</span></button></div>
+${S.cust?`<h2>Da dove parte la musica?</h2><div class="tl">${TOP?`<button class="md" data-do="blind" data-v="in" aria-pressed="${inn()}"><b>Dentro il gioco</b><span>Si tocca il disco e la canzone parte da quel telefono, 30 secondi che si ripetono. Nessuno vede il titolo. Anteprime di Deezer, solo per uso privato tra amici e in famiglia.</span></button>`:''}<button class="md" data-do="blind" data-v="1" aria-pressed="${!inn()&&!!S.blind}"><b>${TOP?'Spotify, alla cieca':'Alla cieca, giocano tutti'}</b><span>Il titolo resta nascosto. Si avvia senza guardare lo schermo e la canzone parte dall'inizio.</span></button><button class="md" data-do="blind" data-v="" aria-pressed="${!S.blind}"><b>${TOP?'Spotify, DJ a turno':'DJ a turno'}</b><span>Il DJ vede il titolo e salta quella canzone. Si usano tutti i brani, da un punto a caso.</span></button></div>
 <h2>Imprevisti</h2><button class="md" data-do="imp" aria-pressed="${!!S.imp}"><b>Carte imprevisto: ${S.imp?'sì':'no'}</b><span>Circa una canzone su tre arriva con un effetto a sorpresa.</span></button>
 <h2>${S.mode=='cl'?'Carte per vincere':S.mode=='tris'?'Quante canzoni':'Per vincere serve'}</h2>${S.mode=='cl'?chips('goal',[5,7,10].map(x=>[x,x]),S.goal):S.mode=='tris'?chips('rounds',[5,10,15,20].map(x=>[x,x]),S.rounds):chips('lines',Object.entries(LG),S.lines)}
 <h2>Generi</h2><div class="row chips">${Object.keys(G).map(k=>`<button data-do="gen" data-v="${k}" aria-pressed="${S.gens.includes(k)}">${G[k]}</button>`).join('')}</div>
@@ -1553,7 +1553,7 @@ ${S.cust?`<h2>Da dove parte la musica?</h2><div class="tl">${TOP?`<button class=
 <div class="row two"><button data-do="tour">Come si gioca</button>${WEB?`<button data-do="share">${S.shared?'Link copiato':'Condividi'}</button>`:''}</div>${inst()}
 ${nb?`<details ${S.copied?'open':''}><summary>Canzoni segnalate: ${nb}</summary><div class="tl"><p>Non escono più nelle partite. Copia l'elenco e mandalo a chi ti ha dato il gioco per farle correggere.</p>${Object.entries(S.bad).map(([k,w])=>`<p><b>${esc(k.replace('|',', '))}</b><br>${esc(w)}</p>`).join('')}<button class="spot" data-do="copy">${S.copied?'Elenco copiato':'Copia l\'elenco'}</button><button data-do="unbad">Rimettile tutte in gioco</button></div></details>`:''}`+ft(ON()?'<button class="go" data-do="create">Crea la partita</button>':`${n<30?`<p>${n} canzoni: ne servono almeno 30. Aggiungi generi o anni${S.blind?', oppure scegli il DJ a turno':''}.</p>`:''}<button class="go" data-do="start" ${n<30?'disabled':''}>Inizia a giocare</button>`)},
 pass(){const w=S.mode=='cl'?`Tocca a ${esc(me().n)}`:'Nuova canzone';
-if(inn()){const e=SND.id==id(S.song)?SND.st:'load',l=want||e=='load'&&want;return bar(1)+evBox()+`<h1>${w}</h1><p class="lead">${NET||S.mode=='cl'?'Tocca il disco':esc(S.P[S.cur].n)+', tocca il disco'}: la canzone parte da qui e il titolo resta segreto per tutti.</p>${e=='err'?'<div class="ev" role="alert"><p>La canzone non si carica. Controlla internet e tocca di nuovo il disco, oppure passa a Spotify.</p></div><button data-do="spoty">Usa Spotify per questa partita</button>':e=='tap'?'<p class="ev">Tocca ancora una volta il disco.</p>':''}${board()}`+ft(`<button class="blind" data-do="spin" aria-label="Fai partire la canzone">${vinyl(l,l?'Carico':'Tocca')}</button>`)}
+if(inn()){const e=isG()?(S.url?SND.st:'load'):SND.id==id(S.song)?SND.st:'load',l=want||isG()&&e=='load';return bar(1)+evBox()+`<h1>${w}</h1><p class="lead">${NET?'Chi vuole tocca il disco: la canzone parte dal suo telefono e il titolo resta segreto per tutti.':(S.mode=='cl'?'Tocca il disco':esc(S.P[S.cur].n)+', tocca il disco')+': la canzone parte da qui e il titolo resta segreto per tutti.'}</p>${e=='err'?'<div class="ev" role="alert"><p>La canzone non si carica. Controlla internet e tocca di nuovo il disco, oppure passa a Spotify.</p></div><button data-do="spoty">Usa Spotify per questa partita</button>':e=='tap'?'<p class="ev">Tocca ancora una volta il disco.</p>':''}${board()}`+ft(`<button class="blind" data-do="spin" aria-label="Fai partire la canzone">${vinyl(l,l?'Carico':'Tocca')}</button>`)}
 if(S.blind)return bar(1)+evBox()+`<h1>${w}</h1><p>${NET?'Avvia tu la musica, senza guardare.':esc(S.P[S.cur].n)+' avvia la musica, senza guardare.'}</p>
 <div class="sec"><ol><li>Tieni lo schermo rivolto lontano da tutti, anche da te.</li><li>Tocca il disco: Spotify si apre e la canzone parte.</li><li>Senza guardare, torna indietro: gesto dal bordo dello schermo o tasto indietro. ${DROID?'Quando senti vibrare sei di nuovo nel gioco.':'Conta fino a tre, poi guarda.'}</li></ol></div>
 ${board()}<button data-do="play">La musica va già</button>`+ft(`<a class="blind" id="blind" ${app('track/'+tid())} aria-label="Avvia la canzone alla cieca">${vinyl(0,'Tocca')}</a>`);
@@ -1598,7 +1598,7 @@ function render(top){const t=paint();drawn=t.innerHTML;scr=skey();$.replaceChild
 function begin(){if(NET){S.P=S.R.filter(r=>S.blind||r.pid!=ME.id).map(seatP)}else{const nm=S.names.map((x,i)=>x.trim()||'Giocatore '+(i+1));S.P=nm.map(n=>({n,t:[],k:2,s:0,b:[],m:[]}))}S.song=null;
   if(S.mode=='cl')for(const p of S.P)p.t=[draw()];if(S.mode=='bingo')for(const p of S.P)p.b=newCard();
   S.cur=rnd(S.P.length);S.h=[];S.n=0;turn()}
-function turn(){S.song=draw();S.n++;Object.assign(S,{slot:null,ch:null,res:null,bonus:false,ans:{},ai:0,sg:null,dl:0,away:0,pap:false,ph:'pass',ev:null,menu:false,wait:false,help:false,got:[]});
+function turn(){S.song=draw();S.n++;Object.assign(S,{slot:null,ch:null,res:null,bonus:false,ans:{},ai:0,sg:null,dl:0,away:0,pap:false,ph:'pass',ev:null,menu:false,wait:false,help:false,got:[],url:'',dj:''});
   if(S.imp&&!rnd(3)){S.ev=pick(Object.keys(EV).filter(k=>EV[k][1][S.mode]));
     if(S.ev=='pioggia')for(const p of S.P)p.k=Math.min(5,p.k+1);
     if(S.ev=='scambio'){const c=S.P.map(p=>[p.b,p.m]);S.P.forEach((p,i)=>[p.b,p.m]=c[(i+c.length-1)%c.length])}}}
@@ -1716,7 +1716,7 @@ async function link(){socks.forEach(s=>s.end());socks=[];lastPub='';await setKey
 const shown=()=>['reveal','rev3','revb','win'].includes(S.ph),got=()=>isG()?S.got||[]:Object.keys(S.ans||{}).map(Number);
 const actv=()=>S.P.map((p,i)=>i).filter(i=>!S.P[i].gone),allIn=()=>{const g=got();return actv().every(i=>g.includes(i))};
 function pub(force){if(!isH()||!key)return;const p={};
-  for(const k of ['ph','mode','blind','imp','goal','rounds','lines','gens','from','P','R','cur','n','slot','ch','res','bonus','ev','sg','k','src'])p[k]=S[k];
+  for(const k of ['ph','mode','blind','imp','goal','rounds','lines','gens','from','P','R','cur','n','slot','ch','res','bonus','ev','sg','k','src','url','dj'])p[k]=S[k];
   if(shown()){p.song=S.song;p.ans=S.ans}p.got=got();
   const o={S:p,ack:NET.ack,out:Object.keys(NET.out),off:S.R.filter(x=>x.pid!=ME.id&&!isOn(x.pid)).map(x=>x.pid),host:ME.id};
   const j=JSON.stringify(o);if(j==lastPub&&!force)return;lastPub=j;
@@ -1757,15 +1757,17 @@ let qi=0;const push=(d,v)=>{qi=Math.max(qi+1,Date.now());queue.push({i:qi,d,v,n:
 function leave(msg){socks.forEach(s=>s.end());socks=[];NET=null;live=false;queue=[];S=load();S.msg=msg;S.tour=9;if(!V[S.ph]||S.ph=='lobby')S.ph='home';saveN();try{history.replaceState(null,'',location.pathname)}catch(e){}render(1)}
 
 /* -- chi puo' fare cosa -- */
-const LOCAL=new Set(['menu','resume','cust','cell','edit','pc','prof','pok','tour','skiptour','tnext','tback','share','install','exit','help']);
+const LOCAL=new Set(['menu','resume','cust','cell','edit','pc','prof','pok','tour','skiptour','tnext','tback','share','install','exit','help','mtog','mre','spin']);
 const SETT=['mode','goal','rounds','lines','gen','from','imp'];
 function can(d,v,i,h){if(h&&LOCAL.has(d))return true;const mine=i>=0&&(i==S.cur||(h&&S.help));
+  if(d=='mskip')return inn()&&(h||(i>=0&&S.P[i].pid==S.dj))&&['place','ans','pickb'].includes(S.ph);
   switch(S.ph){
+  case 'pass':return h||(d=='spun'&&inn()&&i>=0);
   case 'lobby':return SETT.includes(d)||(h&&['blind','start','kick','close'].includes(d));
   case 'place':if(h&&['mtog','mre','mskip','undo'].includes(d))return true;return ['slot','ok','skip','buy'].includes(d)&&(i==S.cur||(h&&S.help));
   case 'contest':if(h&&['mtog','mre'].includes(d))return true;return d=='who'?+v==i&&able().includes(i)&&!S.ch:d=='slot'||d=='noch'?!!S.ch&&(S.ch.p==i||h):d=='reveal'?h||(S.ch?S.ch.p==i&&S.ch.slot!=null:i==S.cur):h&&d=='undo';
   case 'ans':case 'pickb':if(h&&d[0]=='m')return true;return d=='oans'?i>=0:d=='odone'?h||(i>=0&&allIn()):h&&['send','none','undo'].includes(d);
-  case 'reveal':case 'rev3':case 'revb':return ['bonus','fix','sing'].includes(d)||(h&&['next','wrong','undo'].includes(d));
+  case 'reveal':case 'rev3':case 'revb':return ['bonus','fix','sing'].includes(d)||(d=='next'&&inn())||(h&&['next','wrong','undo'].includes(d));
   case 'win':return h}
   return h}
 const canMe=(d,v)=>{if(LOCAL.has(d))return true;if(S.menu)return isH();if(d=='send'||d=='none')return true;return can(d,v,meI(),isH())};
@@ -1813,12 +1815,12 @@ lobby(){const h=isH(),n=pool().length,k=S.R.length,min=S.blind?2:2;
   if(prof)return `<h1>Il tuo profilo</h1>${profBox()}`+ft('<button class="go" data-do="pok">Salva</button>');
   return lv('n',netSt())+`<div class="bar"><h1>${h?'Invita gli altri':'Ci sei!'}</h1><button data-do="exit">${h?'Chiudi':'Esci'}</button></div>
 <div class="sec inv">${h?qr():''}<p>Codice della partita</p><span class="y">${NET.code}</span><button class="spot" data-do="share">${S.shared?'Link copiato':'Manda il link'}</button></div>
-<h2>Giocatori: ${k}</h2><div class="sec ppl2">${S.R.map(r=>`<div class="row"><span>${av(r)}${esc(r.n)}${r.pid==(h?ME.id:S.host)?`<small>${S.blind?'mette la musica':'solo DJ'}</small>`:(h?!isOn(r.pid):(S.off||[]).includes(r.pid))?'<small>non collegato</small>':''}</span>${r.pid==ME.id?'<button data-do="prof">Modifica</button>':h?`<button data-do="kick" data-v="${r.pid}" aria-label="Togli ${esc(r.n)}">Togli</button>`:''}</div>`).join('')}${S.R.some(r=>r.pid==ME.id)?'':'<p>Ti aggiungo appena il telefono di chi ha creato la partita risponde…</p>'}</div>
-${sett()}<p>Le impostazioni le può cambiare chiunque.${inn()?' La musica parte dal telefono di '+hostN()+': anteprime di 30 secondi di Deezer, solo per uso privato tra amici e in famiglia.':''}</p>`+hostGone()+
+<h2>Giocatori: ${k}</h2><div class="sec ppl2">${S.R.map(r=>`<div class="row"><span>${av(r)}${esc(r.n)}${r.pid==(h?ME.id:S.host)?`<small>${inn()?'ha creato la partita':S.blind?'mette la musica':'solo DJ'}</small>`:(h?!isOn(r.pid):(S.off||[]).includes(r.pid))?'<small>non collegato</small>':''}</span>${r.pid==ME.id?'<button data-do="prof">Modifica</button>':h?`<button data-do="kick" data-v="${r.pid}" aria-label="Togli ${esc(r.n)}">Togli</button>`:''}</div>`).join('')}${S.R.some(r=>r.pid==ME.id)?'':'<p>Ti aggiungo appena il telefono di chi ha creato la partita risponde…</p>'}</div>
+${sett()}<p>Le impostazioni le può cambiare chiunque.${inn()?' La musica parte dal telefono di chi tocca il disco: anteprime di 30 secondi di Deezer, solo per uso privato tra amici e in famiglia.':''}</p>`+hostGone()+
   ft(h?`${n<30?`<p>${n} canzoni: ne servono almeno 30. Aggiungi generi o anni.</p>`:k<min?'<p>Serve almeno un altro giocatore.</p>':''}<button class="go" data-do="start" ${n<30||k<min?'disabled':''}>Inizia a giocare</button>`:`<p class="wt">Aspettiamo che ${hostN()} dia il via.</p>`)},
-join(){return `<div class="hd"><h1>Annata</h1>${vinyl(0,'Lato A')}</div><h2>Entra nella partita ${esc(JOIN)}</h2>${msg()}${profBox()}<p>Scrivi il tuo nome e scegli un colore. Le canzoni partono dal telefono di chi ti ha invitato: tu rispondi da qui.</p><button data-do="nojoin">Non ora</button>`+ft('<button class="go" data-do="enter">Entra</button>')},
+join(){return `<div class="hd"><h1>Annata</h1>${vinyl(0,'Lato A')}</div><h2>Entra nella partita ${esc(JOIN)}</h2>${msg()}${profBox()}<p>Scrivi il tuo nome e scegli un colore. Rispondi da qui e, quando c'è una canzone nuova, puoi farla partire anche tu.</p><button data-do="nojoin">Non ora</button>`+ft('<button class="go" data-do="enter">Entra</button>')},
 wait(){return cover(late?'Non trovo la partita':'Mi collego…',late?`Codice ${NET.code}. Controlla la connessione e che chi l'ha creata abbia il gioco aperto. Continuo a cercare.`:`Partita ${NET.code}`)+ft('<button data-do="exit">Esci</button>')},
-pass(){return isH()?S.blind?V.pass():V.dj():waitMusic()},heard(){return isH()?V.heard():waitMusic()},dj(){return isH()?V.dj():waitMusic()},
+pass(){return inn()&&(isH()||meI()>=0)?V.pass():isH()?S.blind?V.pass():V.dj():waitMusic()},heard(){return isH()?V.heard():waitMusic()},dj(){return isH()?V.dj():waitMusic()},
 place(){const i=meI();if(i==S.cur||(isH()&&S.help))return V.place();
   return bar(1)+evBox()+(S.dl?timer():'')+`<h1>Tocca a ${esc(me().n)}</h1><p>Sta scegliendo dove mettere la canzone nella sua linea del tempo.</p>${tl(me().t,'ro')}${isH()?`<button data-do="help">Scegli al posto di ${esc(me().n)}</button>`:''}${board()}`+hostGone()+ft('')},
 contest(){return V.contest()},
@@ -1841,12 +1843,12 @@ const paint=()=>{const t=document.createElement('template');t.innerHTML=view();p
 let drawn='',scr='';
 const skey=()=>[JOIN,NET&&NET.role,live,S.menu,S.ph,S.n,S.k,S.ed,prof,meI()].join();
 // aggiornamento arrivato dagli altri: non deve disturbare chi sta scrivendo
-function nview(){if(!NET)return;if(isH()){save();pub()}const t=paint();if(t.innerHTML==drawn)return;const a=document.activeElement;
+function nview(){if(!NET)return;mind();if(isH()){save();pub()}const t=paint();if(t.innerHTML==drawn)return;const a=document.activeElement;
   if(scr==skey()&&a&&a.tagName=='INPUT'&&$.contains(a)){t.content.querySelectorAll('[data-live]').forEach(n=>{const o=document.getElementById(n.id);if(o&&o.innerHTML!=n.innerHTML)o.innerHTML=n.innerHTML});drawn=t.innerHTML;return}
   const op=[...$.querySelectorAll('details[open]>summary')].map(s=>s.textContent);drawn=t.innerHTML;scr=skey();$.replaceChildren(t.content);
   $.querySelectorAll('details>summary').forEach(s=>{if(op.includes(s.textContent))s.parentNode.open=true})}
 setInterval(()=>{if(!NET)return;socks.forEach(s=>s.ping())},20000);
-setInterval(()=>{if(!NET||document.visibilityState!='visible')return;isH()?pub(true):live&&say();nview()},12000);
+setInterval(()=>{if(!NET||document.visibilityState!='visible')return;isH()?(mind(),pub(true)):live&&say();nview()},12000);
 addEventListener('online',()=>socks.forEach(s=>s.wake()));
 addEventListener('hashchange',()=>{const c=hashCode();if(c&&!(NET&&NET.code==c)&&!isH()){if(NET)leave('');JOIN=c;render(1)}});
 /* ==== Musica dentro il gioco: anteprime di 30 secondi di Deezer, per uso privato ====
@@ -1868,27 +1870,36 @@ async function find(s){const q=u=>jsonp('https://api.deezer.com/search?limit=15&
   let r=choose(s,await q(qs(s)));if(!r||r.ver){const b=choose(s,await q(`artist:"${tidy(artists(s)[1]||s[2])}" track:"${qt(s)}"`));if(b&&(!r||!b.ver))r=b}
   return r}
 const HEAR=['pass','place','contest','ans','pickb'],owner=()=>!isG();
+let tapN=-1,lis=0;
 function hush(){want=false;try{AU.pause()}catch(e){}}
-function begun(){if(S.ph=='pass'){A.play();render(1)}else NET?nview():render()}
-async function sound(){want=false;try{await AU.play();SND.st='on';try{if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:'Canzone misteriosa',artist:'Annata'})}catch(e){}begun()}
+function begun(){if(isG())return nview();if(S.ph=='pass'){S.dj=ME.id;A.play();render(1)}else NET?nview():render()}
+async function sound(after){want=false;try{await AU.play();SND.st='on';try{if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:'Canzone misteriosa',artist:'Annata'})}catch(e){}after?after():begun()}
   catch(e){if(e.name=='AbortError')return;SND.st=e.name=='NotAllowedError'?'tap':'err';redo()}}
 const redo=()=>NET?nview():render();
 // prepara il brano appena si pesca, cosi' il tocco sul disco lo fa partire subito
-async function prep(){if(!inn()||!owner()||!S.song||S.ph!='pass'&&!want)return;const s=S.song,k=id(s);if(SND.id==k&&SND.st!='err'&&Date.now()-SND.t<48e4)return;
-  AU.pause();SND={id:k,st:'load',t:Date.now()};let r;
+async function prep(){if(isG()||!inn()||!S.song||S.ph!='pass'&&!want)return;const s=S.song,k=id(s);if(SND.id==k&&SND.st!='err'&&Date.now()-SND.t<48e4)return;
+  AU.pause();S.url='';SND={id:k,st:'load',t:Date.now()};let r;
   try{r=await find(s)}catch(e){if(SND.id==k){SND.st='err';want=false;redo()}return}
   if(SND.id!=k||!S.song||id(S.song)!=k)return;
   if(!r){if(S.ph=='pass'&&swaps<12){swaps++;S.song=draw();return prep()}SND.st='err';want=false;return redo()}
-  swaps=0;AU.src=r.url;SND.st='ok';if(want)sound();else redo()}
-function mind(){if(!owner())return;if(S.ph=='pass'){if(!(S.song&&SND.id==id(S.song)&&SND.st=='err'))prep()}else if(!HEAR.includes(S.ph)&&!['reveal','rev3','revb'].includes(S.ph)&&!AU.paused)hush()}
-const player=()=>!inn()||!owner()||!HEAR.includes(S.ph)||S.ph=='pass'?'':`<div data-live id="lvm"><div class="row mp"><button data-do="mtog">${AU.paused?'▶ Riprendi':'❚❚ Pausa'}</button><button data-do="mre">↺ Da capo</button>${S.ph=='contest'?'':'<button data-do="mskip">Non si sente</button>'}</div></div>`;
+  swaps=0;S.url=AU.src=r.url;SND.st='ok';if(want)sound();else redo()}
+// ognuno ha l'audio pronto: suona solo il telefono che ha toccato il disco, o chi sceglie di ascoltare anche dal suo
+function mind(){if(!inn())return;
+  if(isG()&&live&&S.url&&AU.dataset.u!=S.url){AU.pause();AU.dataset.u=S.url;AU.src=S.url;SND={id:'',st:'ok',t:0}}
+  if(S.ph=='pass'){if(isG()){if(tapN!=S.n&&!AU.paused)hush()}else if(!(S.song&&SND.id==id(S.song)&&SND.st=='err'))prep()}
+  else if(!HEAR.includes(S.ph)&&!['reveal','rev3','revb'].includes(S.ph)){if(!AU.paused)hush()}
+  else if(NET&&S.dj!=ME.id&&lis!=S.k&&!AU.paused)hush()}
+const djN=()=>esc((S.R.find(r=>r.pid==S.dj)||{n:'un altro giocatore'}).n);
+const mlab=()=>NET&&S.dj!=ME.id?(AU.paused?'▶ Ascolta anche da qui':'❚❚ Ferma qui'):AU.paused?'▶ Riprendi':'❚❚ Pausa';
+const player=()=>!inn()||!HEAR.includes(S.ph)||S.ph=='pass'?'':`<div data-live id="lvm">${NET&&S.dj!=ME.id?`<p>Suona dal telefono di ${djN()}.</p>`:''}<div class="row mp"><button data-do="mtog">${mlab()}</button>${NET&&S.dj!=ME.id?'':'<button data-do="mre">↺ Da capo</button>'}${S.ph=='contest'||NET&&S.dj!=ME.id&&!isH()?'':'<button data-do="mskip">Non si sente</button>'}</div></div>`;
 AU.addEventListener('error',()=>{if(AU.src&&inn()&&SND.st!='load'){SND.st='err';redo()}});
-for(const e of ['play','pause'])AU.addEventListener(e,()=>{const b=document.querySelector('[data-do=mtog]');if(b)b.textContent=AU.paused?'▶ Riprendi':'❚❚ Pausa'});
+for(const e of ['play','pause'])AU.addEventListener(e,()=>{const b=document.querySelector('[data-do=mtog]');if(b)b.textContent=mlab()});
 Object.assign(A,{
-spin(){if(!S.song)return;if(SND.id==id(S.song)&&['ok','on','tap'].includes(SND.st)){AU.currentTime=0;sound()}else{want=true;if(SND.st=='err')SND.st='err';prep()}},
-mtog(){if(AU.paused){if(SND.id!=id(S.song)||!AU.src){want=true;prep()}else sound()}else AU.pause()},
-mre(){if(SND.id!=id(S.song)||!AU.src){want=true;prep()}else{AU.currentTime=0;sound()}},
-mskip(){S.song=draw();SND.id='';S.ph='pass';S.h=[];S.ans={};S.wait=false;S.dl=0;return 1},
+spin(){if(isG()){if(!S.url)return;if(SND.st=='err')AU.load();AU.currentTime=0;tapN=S.n;SND.st='ok';sound(()=>push('spun'));return}if(!S.song)return;if(SND.id==id(S.song)&&['ok','on','tap'].includes(SND.st)){AU.currentTime=0;sound()}else{want=true;if(SND.st=='err')SND.st='err';prep()}},
+mtog(){lis=S.k;if(AU.paused){if(isG())return void sound();if(SND.id!=id(S.song)||!AU.src){want=true;prep()}else sound()}else AU.pause()},
+mre(){if(isG()){AU.currentTime=0;return void sound()}if(SND.id!=id(S.song)||!AU.src){want=true;prep()}else{AU.currentTime=0;sound()}},
+spun(v,i){hush();S.dj=S.P[i].pid;A.play();return 1},
+mskip(){S.url='';S.song=draw();SND.id='';S.ph='pass';S.h=[];S.ans={};S.wait=false;S.dl=0;return 1},
 spoty(){S.src='';return 1}});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 const boot=d=>{if(d&&d.ph)S={...S,...mig(d)};if(isH()&&S.ph=='home')S.ph='lobby';if(!NET&&S.ph=='lobby')S.ph='home';if(!V[S.ph]&&!O[S.ph])S=fresh();const hc=WEB&&hashCode();if(hc&&!(NET&&NET.code==hc)&&!isH()){NET=null;JOIN=hc}if(isG())S=fresh();if(NET)link();if(S.away&&S.ph=='pass'){S.away=0;S.ph='heard'}render()};
