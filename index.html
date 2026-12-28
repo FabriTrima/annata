@@ -1683,7 +1683,7 @@ setInterval(()=>{if(!S.dl||!['place','ans','pickb'].includes(S.ph))return;const 
    Il telefono di chi crea la partita comanda: tiene lo stato vero e avvia la musica.
    Gli altri ricevono lo stato e mandano le loro mosse. I messaggi passano, cifrati con il codice
    della partita, da server MQTT pubblici: piu' di uno insieme, cosi' se uno manca basta l'altro. */
-const BR=window.__BR||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+const BR=window.__BR||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const NK='annata-net',MK='annata-me',ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},st=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch(e){}};
 const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AB[x%AB.length]).join('');
 const HUE=['#ffb52e','#ff9ccb','#6fd0f5','#9be3b0','#c9b3ff','#fff3c4'],MAXP=12;
