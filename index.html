@@ -46,6 +46,12 @@ label{display:grid;gap:5px;font-weight:800}
 .hd{display:flex;align-items:center;gap:14px}.hd h1{font-size:44px;flex:1}.hd .vinyl{width:120px;flex:none}
 .seg button{padding:12px 6px}.lead{font-size:20px}.lead b{font-weight:800}
 .hand{flex:1 0 auto;display:grid;align-content:center;justify-items:center;text-align:center;gap:16px;background:var(--sun);color:var(--dark);border-radius:20px;padding:40px 18px;font-size:21px}.hand h1{font-size:48px}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--dark);font:800 17px/1 Outfit,sans-serif;margin-right:10px;flex:none;vertical-align:middle}
+.pcs{gap:8px}.pcs button{min-height:46px;padding:0;color:var(--dark);border:3px solid transparent}.pcs [aria-pressed=true]{border-color:var(--ink);color:var(--dark)}
+.inv{justify-items:center;text-align:center}.inv .y{font-size:44px;letter-spacing:.08em}.inv button{width:100%}.qr{width:min(210px,60vw);height:auto;border-radius:12px}
+.ppl{display:flex;flex-wrap:wrap;gap:10px 18px;font-weight:600}.ppl span{display:inline-flex;align-items:center}.dim{opacity:.6}
+.ppl2 .row{align-items:center;flex-wrap:nowrap}.ppl2 .row>span{display:flex;align-items:center;font-weight:800;overflow-wrap:anywhere}.ppl2 small{font-weight:400;margin-left:8px;font-size:14px}.ppl2 button{flex:0 0 auto;min-height:44px;font-size:15px;padding:8px 14px;background:var(--bg)}
+.mya b{font-size:20px}.wt{text-align:center;font-weight:800;padding:14px 0}[data-live]:empty{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main id="app"><h1>Annata</h1><p>Carico il gioco…</p></main>
 <script id="songs" type="text/plain">
@@ -1415,13 +1421,13 @@ for(const l of document.getElementById('songs').textContent.trim().split('\n')){
   if(l[0]=='#'){g0=l.slice(1).trim();continue}
   const p=l.split('|');if(p.length>2){SONGS.push([+p[0],p[1],p[2],g0]);if(p[3])TID[p[1]+'|'+p[2]]=p[3].trim().split(',')}}
 const id=s=>s[1]+'|'+s[2],rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],col=y=>COL[Math.floor(y/10)%10];
-const fresh=()=>({ph:'home',mode:'cl',blind:true,imp:false,names:['',''],goal:10,rounds:10,lines:1,gens:Object.keys(G),from:1970,seen:[],bad:{},tour:0,cust:false,wait:false,P:[],cur:0,h:[],v:3});
+const fresh=()=>({ph:'home',mode:'cl',blind:true,imp:false,names:['',''],goal:10,rounds:10,lines:1,gens:Object.keys(G),from:1970,seen:[],bad:{},tour:0,online:true,R:[],k:0,cust:false,wait:false,P:[],cur:0,h:[],v:3});
 // salvataggi delle versioni precedenti
 const mig=o=>{if(!o)return o;if(o.gens&&!o.v&&(o.gens.includes('ita')||o.gens.includes('rap')))o.gens.push('rapit');
   if(!(o.v>=3)){if(o.ph!='home')o.blind=false;o.h=[];o.v=3}return o};
 let S=fresh();
-try{let t=null;try{t=localStorage.getItem(KEY)}catch(e){}const o=mig(JSON.parse(t||history.state));if(o&&o.ph)S={...S,...o}}catch(e){}
-const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}try{history.replaceState(j,'')}catch(e){}};
+const load=()=>{let S=fresh();try{let t=null;try{t=localStorage.getItem(KEY)}catch(e){}const o=mig(JSON.parse(t||history.state));if(o&&o.ph)S={...S,...o}}catch(e){}return S};S=load();
+const save=()=>{if(isG()||JOIN)return;const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}try{history.replaceState(j,'')}catch(e){}};
 // alla cieca servono i brani con link diretto: la ricerca mostrerebbe il titolo e vorrebbe un tocco in piu'
 const pool=()=>SONGS.filter(s=>S.gens.includes(s[3])&&s[0]>=S.from&&!S.bad[id(s)]&&(!S.blind||TID[id(s)]));
 function draw(){
@@ -1456,10 +1462,10 @@ const okAt=(t,i,y)=>i!=null&&(i==0||t[i-1][0]<=y)&&(i==t.length||y<=t[i][0]);
 const insert=(t,s)=>{let i=t.findIndex(c=>c[0]>s[0]);t.splice(i<0?t.length:i,0,s)};
 const me=()=>S.P[S.cur];
 // con il DJ: nella Classica lo fa il giocatore dopo, nelle altre chi e' di turno
-const djI=()=>S.blind?-1:S.mode=='cl'?(S.cur+1)%S.P.length:S.cur;
-const nextI=()=>(S.cur+1)%S.P.length;
-const plays=()=>S.P.map((p,i)=>i).filter(i=>i!=djI());
-const total=()=>S.blind?S.rounds:Math.ceil(S.rounds/S.P.length)*S.P.length;
+const djI=()=>S.blind||NET?-1:S.mode=='cl'?(S.cur+1)%S.P.length:S.cur;
+const nextI=()=>{let i=S.cur;for(let k=0;k<S.P.length;k++){i=(i+1)%S.P.length;if(!S.P[i].gone)break}return i};
+const plays=()=>S.P.map((p,i)=>i).filter(i=>i!=djI()&&!S.P[i].gone);
+const total=()=>S.blind||NET?S.rounds:Math.ceil(S.rounds/S.P.length)*S.P.length;
 const snap=()=>{const {h,seen,bad,...r}=S;S.h=[...h,JSON.stringify(r)].slice(-8)};
 const lower=s=>s[0].toLowerCase()+s.slice(1);
 const label=(t,i)=>i==0?'Prima del '+t[0][0]:i==t.length?'Dopo il '+t[i-1][0]:t[i-1][0]==t[i][0]?'Nel '+t[i][0]:'Tra '+t[i-1][0]+' e '+t[i][0];
@@ -1532,12 +1538,23 @@ const inst=()=>!WEB||APP?'':done1?'<p><b>Fatto: cerca Annata tra le icone del te
 const TOUR=[['Fate partire la musica','Tieni lo schermo lontano da tutti, anche da te, e tocca il disco giallo.','Spotify si apre e la canzone parte. Torna indietro senza guardare e nessuno vede il titolo.','Serve l\'app Spotify, meglio se Premium.'],
 ['Indovinate, uno alla volta','Il telefono passa di mano. Prima di ogni turno compare il nome di chi deve prenderlo.','Così nessuno vede le risposte degli altri.'],
 ['Scegliete come giocare',...Object.values(MODE).map(m=>`<b>${m[0]}.</b> ${m[1]}`)]];
-const summ=()=>[S.blind?'Alla cieca':'DJ a turno',S.mode=='cl'?S.goal+' carte':S.mode=='tris'?S.rounds+' canzoni':LG[S.lines].toLowerCase(),S.gens.length==Object.keys(G).length?'tutti i generi':N1(S.gens.length,'genere','generi'),'dal '+S.from,'imprevisti '+(S.imp?'sì':'no')].join(', ');
+const summ=()=>[NET?null:S.blind?'Alla cieca':'DJ a turno',S.mode=='cl'?S.goal+' carte':S.mode=='tris'?S.rounds+' canzoni':LG[S.lines].toLowerCase(),S.gens.length==Object.keys(G).length?'tutti i generi':N1(S.gens.length,'genere','generi'),'dal '+S.from,'imprevisti '+(S.imp?'sì':'no')].filter(Boolean).join(', ');
+const ON=()=>WEB&&S.online;
+const sett=()=>`<h2>Modalità</h2><div class="row seg">${Object.keys(MODE).map(k=>`<button data-do="mode" data-v="${k}" aria-pressed="${S.mode==k}">${MODE[k][0]}</button>`).join('')}</div>
+<details><summary>${MODE[S.mode][1]}</summary><ol>${RULES[S.mode].map(r=>`<li>${r}</li>`).join('')}</ol></details>
+<button class="md" data-do="cust" aria-expanded="${S.cust}"><b>${S.cust?'Chiudi impostazioni':'Personalizza'}</b><span>${summ()}</span></button>
+${S.cust?`${isH()?`<h2>E tu?</h2><div class="tl"><button class="md" data-do="blind" data-v="1" aria-pressed="${!!S.blind}"><b>Gioco anch'io, alla cieca</b><span>Avvii le canzoni senza guardare lo schermo: il titolo resta nascosto anche a te.</span></button><button class="md" data-do="blind" data-v="" aria-pressed="${!S.blind}"><b>Faccio solo il DJ</b><span>Vedi titolo e anno e scegli il punto da cui farla partire. Non giochi.</span></button></div>`:''}
+<h2>Imprevisti</h2><button class="md" data-do="imp" aria-pressed="${!!S.imp}"><b>Carte imprevisto: ${S.imp?'sì':'no'}</b><span>Circa una canzone su tre arriva con un effetto a sorpresa.</span></button>
+<h2>${S.mode=='cl'?'Carte per vincere':S.mode=='tris'?'Quante canzoni':'Per vincere serve'}</h2>${S.mode=='cl'?chips('goal',[5,7,10].map(x=>[x,x]),S.goal):S.mode=='tris'?chips('rounds',[5,10,15,20].map(x=>[x,x]),S.rounds):chips('lines',Object.entries(LG),S.lines)}
+<h2>Generi</h2><div class="row chips">${Object.keys(G).map(k=>`<button data-do="gen" data-v="${k}" aria-pressed="${S.gens.includes(k)}">${G[k]}</button>`).join('')}</div>
+<h2>Canzoni a partire dal</h2>${chips('from',[1970,1980,1990,2000,2010].map(x=>[x,x]),S.from)}`:''}
+`;
 const V={
 tour(){const t=TOUR[S.tour];return `<div class="bar"><strong>${S.tour+1} di ${TOUR.length}</strong><button data-do="skiptour">Salta</button></div>${vinyl(1,['Ascolta','Indovina','Gioca'][S.tour])}<h1>${t[0]}</h1>${t.slice(1).map(x=>`<p class="lead">${x}</p>`).join('')}`+ft(`<div class="row">${S.tour?'<button data-do="tback">Indietro</button>':''}<button class="go" data-do="tnext">${S.tour<TOUR.length-1?'Avanti':'Inizia'}</button></div>`)},
 hand(){const n=esc(S.P[first()].n);return bar(S.mode!='cl')+`<div class="hand"><p>Passa il telefono a</p><h1>${n}</h1><p>${S.ev=='lampo'?'Il tempo parte quando tocchi il pulsante.':'Gli altri non guardino lo schermo.'}</p></div>`+ft(`<button class="go" data-do="here">Sono ${n}, ci sono</button>`)},
 home(){const nb=Object.keys(S.bad).length;const n=pool().length;return `<div class="hd"><h1>Annata</h1>${vinyl(0,'Lato A')}</div>
-<h2>Modalità</h2><div class="row seg">${Object.keys(MODE).map(k=>`<button data-do="mode" data-v="${k}" aria-pressed="${S.mode==k}">${MODE[k][0]}</button>`).join('')}</div>
+${msg()}${WEB?`<h2>Come giocate?</h2><div class="row seg">${[[1,'Ognuno sul suo telefono'],['','Un solo telefono']].map(([v,l])=>`<button data-do="net" data-v="${v}" aria-pressed="${!!S.online==!!v}">${l}</button>`).join('')}</div>`:''}
+${ON()?`<h2>Il tuo profilo</h2>${profBox()}<p>Crei la partita, mandi il link agli altri e metti tu le canzoni. Ognuno risponde dal proprio telefono.</p><div class="row"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Codice della partita" placeholder="Hai un codice?"><button data-do="join">Entra</button></div>`:`<h2>Modalità</h2><div class="row seg">${Object.keys(MODE).map(k=>`<button data-do="mode" data-v="${k}" aria-pressed="${S.mode==k}">${MODE[k][0]}</button>`).join('')}</div>
 <details><summary>${MODE[S.mode][1]}</summary><ol>${RULES[S.mode].map(r=>`<li>${r}</li>`).join('')}</ol></details>
 <h2>Chi gioca?</h2><div class="tl">${S.names.map((x,i)=>`<div class="row"><input id="n${i}" data-i="${i}" maxlength="18" autocomplete="off" aria-label="Nome giocatore o squadra ${i+1}" placeholder="Giocatore o squadra ${i+1}" value="${esc(x)}">${S.names.length>2?`<button style="flex:0 0 auto" data-do="del" data-v="${i}" aria-label="Togli giocatore ${i+1}">Togli</button>`:''}</div>`).join('')}
 ${S.names.length<8?'<button data-do="add">Aggiungi giocatore</button>':''}</div>
@@ -1547,20 +1564,21 @@ ${S.cust?`<h2>Chi avvia la musica?</h2><div class="tl"><button class="md" data-d
 <h2>${S.mode=='cl'?'Carte per vincere':S.mode=='tris'?'Quante canzoni':'Per vincere serve'}</h2>${S.mode=='cl'?chips('goal',[5,7,10].map(x=>[x,x]),S.goal):S.mode=='tris'?chips('rounds',[5,10,15,20].map(x=>[x,x]),S.rounds):chips('lines',Object.entries(LG),S.lines)}
 <h2>Generi</h2><div class="row chips">${Object.keys(G).map(k=>`<button data-do="gen" data-v="${k}" aria-pressed="${S.gens.includes(k)}">${G[k]}</button>`).join('')}</div>
 <h2>Canzoni a partire dal</h2>${chips('from',[1970,1980,1990,2000,2010].map(x=>[x,x]),S.from)}`:''}
+`}
 <div class="row two"><button data-do="tour">Come si gioca</button>${WEB?`<button data-do="share">${S.shared?'Link copiato':'Condividi'}</button>`:''}</div>${inst()}
-${nb?`<details ${S.copied?'open':''}><summary>Canzoni segnalate: ${nb}</summary><div class="tl"><p>Non escono più nelle partite. Copia l'elenco e mandalo a chi ti ha dato il gioco per farle correggere.</p>${Object.entries(S.bad).map(([k,w])=>`<p><b>${esc(k.replace('|',', '))}</b><br>${esc(w)}</p>`).join('')}<button class="spot" data-do="copy">${S.copied?'Elenco copiato':'Copia l\'elenco'}</button><button data-do="unbad">Rimettile tutte in gioco</button></div></details>`:''}`+ft(`${n<30?`<p>${n} canzoni: ne servono almeno 30. Aggiungi generi o anni${S.blind?', oppure scegli il DJ a turno':''}.</p>`:''}<button class="go" data-do="start" ${n<30?'disabled':''}>Inizia a giocare</button>`)},
+${nb?`<details ${S.copied?'open':''}><summary>Canzoni segnalate: ${nb}</summary><div class="tl"><p>Non escono più nelle partite. Copia l'elenco e mandalo a chi ti ha dato il gioco per farle correggere.</p>${Object.entries(S.bad).map(([k,w])=>`<p><b>${esc(k.replace('|',', '))}</b><br>${esc(w)}</p>`).join('')}<button class="spot" data-do="copy">${S.copied?'Elenco copiato':'Copia l\'elenco'}</button><button data-do="unbad">Rimettile tutte in gioco</button></div></details>`:''}`+ft(ON()?'<button class="go" data-do="create">Crea la partita</button>':`${n<30?`<p>${n} canzoni: ne servono almeno 30. Aggiungi generi o anni${S.blind?', oppure scegli il DJ a turno':''}.</p>`:''}<button class="go" data-do="start" ${n<30?'disabled':''}>Inizia a giocare</button>`)},
 pass(){const w=S.mode=='cl'?`Tocca a ${esc(me().n)}`:'Nuova canzone';
-if(S.blind)return bar(1)+evBox()+`<h1>${w}</h1><p>${esc(S.P[S.mode=='cl'?S.cur:S.cur].n)} avvia la musica, senza guardare.</p>
+if(S.blind)return bar(1)+evBox()+`<h1>${w}</h1><p>${NET?'Avvia tu la musica, senza guardare.':esc(S.P[S.cur].n)+' avvia la musica, senza guardare.'}</p>
 <div class="sec"><ol><li>Tieni lo schermo rivolto lontano da tutti, anche da te.</li><li>Tocca il disco: Spotify si apre e la canzone parte.</li><li>Senza guardare, torna indietro: gesto dal bordo dello schermo o tasto indietro. ${DROID?'Quando senti vibrare sei di nuovo nel gioco.':'Conta fino a tre, poi guarda.'}</li></ol></div>
 ${board()}<button data-do="play">La musica va già</button>`+ft(`<a class="blind" id="blind" ${app('track/'+tid())} aria-label="Avvia la canzone alla cieca">${vinyl(0,'Tocca')}</a>`);
 const d=S.P[djI()].n;return bar(1)+evBox()+vinyl(0,'Turno')+`<h1>Telefono a ${esc(d)}</h1><p>${esc(d)} fa il DJ${S.mode=='cl'?' per '+esc(me().n):' e salta questa canzone'}. Gli altri non guardino lo schermo.</p>${board()}`+ft('<button class="go" data-do="show">Sono il DJ, mostra la canzone</button>')},
 heard(){return bar()+evBox()+vinyl(1,'Ascolta')+`<h1>Si sente la canzone?</h1><button data-do="retry">${links().length>1?`No, prova un altro link (${(li()+1)%links().length+1} di ${links().length})`:'No, riprova'}</button><button data-do="broken">Non parte: segnala e cambia canzone</button><button data-do="swapb">Abbiamo visto il titolo: cambia canzone</button><p>Se Spotify si apre ma non parte, tocca play sulle cuffie o su un altoparlante collegato.</p>`+ft(`<button class="go" data-do="play">Sì, ${S.mode=='cl'?'tocca a '+esc(me().n):'rispondiamo'}</button>`)},
-dj(){const q=enc(qs(S.song)),k=tid();return bar()+`<h1>Solo per il DJ</h1><div class="sec"><b>${esc(S.song[1])}</b><p style="font-size:20px">${esc(S.song[2])}</p><span class="y" style="font-size:46px">${S.song[0]}</span></div>
+dj(){const q=enc(qs(S.song)),k=tid();return bar(NET?1:0)+(NET?evBox():'')+`<h1>Solo per il DJ</h1><div class="sec"><b>${esc(S.song[1])}</b><p style="font-size:20px">${esc(S.song[2])}</p><span class="y" style="font-size:46px">${S.song[0]}</span></div>
 <div class="sec"><p>Fai partire la canzone da</p><div class="row" style="align-items:center"><span class="y" style="font-size:46px">${mmss(at())}</span><button data-do="point" style="flex:0 0 auto;background:var(--bg)">Altro punto</button></div></div>
 <a class="btn spot" ${app(k?'track/'+k:'search/'+q)}>${k?'Apri la canzone su Spotify':'Cerca su Spotify'}</a>
 <div class="row two">${links().length>1?`<button data-do="alt">Altro link (${(li()+1)%links().length+1} di ${links().length})</button>`:''}${k?`<a class="btn" ${app('search/'+q)}>Cerca</a>`:''}<a class="btn" ${app('search/'+enc(qt(S.song)))}>Cerca solo il titolo</a><a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a></div>
-<ol><li>${k?'Se la canzone non parte da sola, premi play.':'In Spotify tocca la canzone giusta.'}</li><li>Trascina la barra fino al punto indicato, poi torna qui.</li><li>Premi «La musica va» e passa il telefono.</li></ol>
-<button data-do="swap">Non la trovo: segnala e cambia canzone</button><p>Per non svelare il titolo, gli altri non devono aprire Spotify né le notifiche.</p>`+ft(`<button class="go" data-do="play">La musica va, tocca a ${esc(S.P[S.mode=='cl'?S.cur:plays()[0]].n)}</button>`)},
+<ol><li>${k?'Se la canzone non parte da sola, premi play.':'In Spotify tocca la canzone giusta.'}</li><li>Trascina la barra fino al punto indicato, poi torna qui.</li><li>Premi «La musica va»${NET?'':' e passa il telefono'}.</li></ol>
+<button data-do="swap">Non la trovo: segnala e cambia canzone</button><p>Per non svelare il titolo, gli altri non devono aprire Spotify né le notifiche.</p>`+ft(`<button class="go" data-do="play">La musica va${NET&&S.mode!='cl'?'':', tocca a '+esc(S.P[S.mode=='cl'?S.cur:plays()[0]].n)}</button>`)},
 place(){const p=me();return bar()+evBox()+(S.dl?timer():vinyl(1,'Ascolta'))+`<h1>Dove la metti, ${esc(p.n)}?</h1><p>Di' ad alta voce titolo e artista, se li sai. Poi tocca il punto giusto.</p>${tl(p.t,'pl')}
 <div class="row"><button data-do="skip" ${p.k<1?'disabled':''}>Cambia canzone (1 gettone)</button><button data-do="buy" ${p.k<3?'disabled':''}>Prendi la carta (3 gettoni)</button></div>${board()}`+ft(`<button class="go" data-do="ok" ${S.slot==null?'disabled':''}>${S.slot==null?'Scegli una posizione':'Conferma: '+lower(label(p.t,S.slot))}</button>`)},
 contest(){const el=able();
@@ -1583,18 +1601,18 @@ menu(){return `<h1>Menu</h1><button data-do="again">Ricomincia da capo</button><
 win(){const o=rank(),v=p=>S.mode=='cl'?p.t.length*10+p.k:S.mode=='tris'?p.s:lines(p.m)*10+p.m.length,w=o.filter(p=>v(p)==v(o[0]));
 return vinyl(1,'Vince!')+`<h1 style="font-size:42px">${w.length>1?'Pareggio: '+w.map(p=>esc(p.n)).join(' e '):'Vince '+esc(w[0].n)}</h1><div class="sec">${table()}</div><button data-do="quit">Cambia giocatori o modalità</button>${S.mode=='cl'?`<h2>La linea del tempo di ${esc(w[0].n)}</h2><div class="tl">${w[0].t.map(card).join('')}</div>`:S.mode=='bingo'?grid(w[0]):''}`+ft('<button class="go" data-do="again">Rivincita</button>')}
 };
-const able=()=>S.P.map((p,i)=>i).filter(i=>i!=S.cur&&i!=djI()&&S.P[i].k>0);
+const able=()=>S.P.map((p,i)=>i).filter(i=>i!=S.cur&&i!=djI()&&S.P[i].k>0&&!S.P[i].gone);
 const over=()=>S.mode=='cl'?S.P.some(p=>p.t.length>=S.goal):S.mode=='tris'?S.n>=total():S.P.some(p=>S.lines==8?p.m.length==9:lines(p.m)>=S.lines);
 // schermo sempre acceso durante la partita
 let wl=null,wb=false;
 async function awake(){const on=!['home','win'].includes(S.ph)&&document.visibilityState=='visible';
   try{if(on&&!wl&&!wb&&navigator.wakeLock){wb=true;const l=await navigator.wakeLock.request('screen');l.addEventListener('release',()=>{if(wl==l)wl=null});wl=l}
   else if(!on&&wl){const l=wl;wl=null;await l.release()}}catch(e){}wb=false}
-function render(top){$.innerHTML=V[S.menu?'menu':S.wait?'hand':S.ph=='home'&&S.tour<TOUR.length?'tour':S.ph]();save();awake();if(top)scrollTo(0,0)}
-function begin(){const nm=S.names.map((x,i)=>x.trim()||'Giocatore '+(i+1));S.song=null;S.P=nm.map(n=>({n,t:[],k:2,s:0,b:[],m:[]}));
+function render(top){const t=paint();drawn=t.innerHTML;scr=skey();$.replaceChildren(t.content);if(isH())pub();save();awake();if(top)scrollTo(0,0)}
+function begin(){if(NET){S.P=S.R.filter(r=>S.blind||r.pid!=ME.id).map(player)}else{const nm=S.names.map((x,i)=>x.trim()||'Giocatore '+(i+1));S.P=nm.map(n=>({n,t:[],k:2,s:0,b:[],m:[]}))}S.song=null;
   if(S.mode=='cl')for(const p of S.P)p.t=[draw()];if(S.mode=='bingo')for(const p of S.P)p.b=newCard();
   S.cur=rnd(S.P.length);S.h=[];S.n=0;turn()}
-function turn(){S.song=draw();S.n++;Object.assign(S,{slot:null,ch:null,res:null,bonus:false,ans:{},ai:0,sg:null,dl:0,away:0,pap:false,ph:'pass',ev:null,menu:false,wait:false});
+function turn(){S.song=draw();S.n++;Object.assign(S,{slot:null,ch:null,res:null,bonus:false,ans:{},ai:0,sg:null,dl:0,away:0,pap:false,ph:'pass',ev:null,menu:false,wait:false,help:false,got:[]});
   if(S.imp&&!rnd(3)){S.ev=pick(Object.keys(EV).filter(k=>EV[k][1][S.mode]));
     if(S.ev=='pioggia')for(const p of S.P)p.k=Math.min(5,p.k+1);
     if(S.ev=='scambio'){const c=S.P.map(p=>[p.b,p.m]);S.P.forEach((p,i)=>[p.b,p.m]=c[(i+c.length-1)%c.length])}}}
@@ -1622,14 +1640,14 @@ mode(v){S.mode=v},blind(v){S.blind=!!v},imp(){S.imp=!S.imp},rounds(v){S.rounds=+
 add(){S.names.push('')},del(v){S.names.splice(v,1)},
 gen(v){S.gens=S.gens.includes(v)?S.gens.filter(x=>x!=v):[...S.gens,v]},from(v){S.from=+v},goal(v){S.goal=+v},
 start(){begin();return 1},again(){begin();return 1},show(){S.ph='dj';return 1},
-play(){S.h=[];S.away=0;blank();S.ph={cl:'place',tris:'ans',bingo:'pickb'}[S.mode];if(!S.blind||first()!=S.cur){S.dl=0;S.wait=true}else clock();return 1},
+play(){if(NET){S.h=[];S.away=0;S.ans={};S.k=Date.now();S.ed=true;blank();S.ph={cl:'place',tris:'ans',bingo:'pickb'}[S.mode];clock();return 1}S.h=[];S.away=0;blank();S.ph={cl:'place',tris:'ans',bingo:'pickb'}[S.mode];if(!S.blind||first()!=S.cur){S.dl=0;S.wait=true}else clock();return 1},
 here(){S.wait=false;clock();return 1},cust(){S.cust=!S.cust},tour(){S.tour=0;return 1},skiptour(){S.tour=TOUR.length;return 1},tnext(){S.tour++;return 1},tback(){S.tour--;return 1},
 install(){if(bip){const e=bip;bip=null;e.prompt();e.userChoice.then(c=>{if(c.outcome!='accepted'){how=true;render()}}).catch(()=>{});return}how=!how},
 retry(){if(links().length)nextLink();S.ph='pass';return 1},swapb(){S.song=draw();S.ph='pass';return 1},
 swap(){report(tid()?'link diretto e ricerca non trovano il brano':'la ricerca non trova il brano');S.song=draw()},alt(){nextLink()},
 wrong(){const k=id(S.song);if(S.bad[k]){const b={...S.bad};delete b[k];S.bad=b}else report('si apre un\'altra canzone o versione')},
 broken(){report('il link diretto non parte');S.song=draw();S.ph='pass';return 1},unbad(){S.bad={};S.copied=false},
-share(){const u=location.origin+location.pathname;if(navigator.share){navigator.share({title:'Annata',text:'Annata: indoviniamo l\'anno delle canzoni',url:u}).catch(()=>{});return}try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}S.shared=true},copy(){const t=badText();const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy')}catch(e){}x.remove();try{navigator.clipboard?.writeText(t).catch(()=>{})}catch(e){}S.copied=true},point(){const o=S.at?.s;do{S.at=null;at()}while(S.at.s==o)},
+share(){const u=NET?roomUrl():location.origin+location.pathname;if(navigator.share){navigator.share({title:'Annata',text:NET?'Entra nella mia partita di Annata, codice '+NET.code:'Annata: indoviniamo l\'anno delle canzoni',url:u}).catch(()=>{});return}try{navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}S.shared=true},copy(){const t=badText();const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy')}catch(e){}x.remove();try{navigator.clipboard?.writeText(t).catch(()=>{})}catch(e){}S.copied=true},point(){const o=S.at?.s;do{S.at=null;at()}while(S.at.s==o)},
 slot(v){if(S.ph=='contest'){if(S.ch)S.ch.slot=+v}else S.slot=+v},
 skip(){me().k--;S.song=draw();S.slot=null;S.dl=0;S.h=[];S.ph='pass';return 1},
 buy(){snap();me().k-=3;insert(me().t,S.song);S.dl=0;S.res={k:'buy',w:S.cur};S.ph='reveal';return 1},
@@ -1643,26 +1661,210 @@ sing(v){v=+v;const o=S.sg;if(o){if(S.mode=='cl')S.P[o.p].k-=o.d;if(S.mode=='bing
   if(o&&o.p==v){S.sg=null;return}const p=S.P[v];S.sg={p:v,d:null};
   if(S.mode=='cl'){S.sg.d=p.k<5?1:0;p.k+=S.sg.d}if(S.mode=='bingo'){S.sg.d=freeCell(p);if(S.sg.d!=null)p.m.push(S.sg.d)}},
 next(){snap();if(S.mode=='tris'){round().forEach((d,i)=>S.P[i].s+=d)}if(over())S.ph='win';else{S.cur=nextI();turn()}return 1},
-undo(){const h=S.h.slice(),seen=S.seen,bad=S.bad,o=JSON.parse(h.pop());S={...o,seen,bad,h};if(S.dl)clock();return 1},
-menu(){S.rem=S.dl?Math.max(1000,S.dl-Date.now()):0;S.dl=0;S.menu=true;return 1},
-resume(){S.menu=false;if(S.rem)S.dl=Date.now()+S.rem;S.rem=0;return 1},
+undo(){const h=S.h.slice(),seen=S.seen,bad=S.bad,R=S.R,o=JSON.parse(h.pop());S={...o,seen,bad,h,R};if(NET){for(const r of R)seat(r);S.P.forEach(p=>p.gone=!R.some(r=>r.pid==p.pid));S.menu=false}if(S.dl)clock();return 1},
+menu(){if(NET){S.menu=true;return 1}S.rem=S.dl?Math.max(1000,S.dl-Date.now()):0;S.dl=0;S.menu=true;return 1},
+resume(){S.menu=false;if(NET)return 1;if(S.rem)S.dl=Date.now()+S.rem;S.rem=0;return 1},
 finish(){S.wait=false;if(S.ph=='rev3')round().forEach((d,i)=>S.P[i].s+=d);S.menu=false;S.h=[];S.ph='win';return 1},
-quit(){S.wait=false;S.menu=false;S.away=0;S.ph='home';S.P=[];S.song=null;S.h=[];S.dl=0;return 1}};
+quit(){S.wait=false;S.menu=false;S.away=0;S.ph=NET?'lobby':'home';S.P=[];S.song=null;S.h=[];S.dl=0;return 1}};
 $.addEventListener('click',e=>{
-  if(e.target.closest('#blind')){S.away=1;save();return}
-  const b=e.target.closest('[data-do]');if(!b||b.disabled)return;const d=b.dataset.do,v=b.dataset.v;const top=A[d](v);render(top);
+  if(e.target.closest('#blind')){S.away=1;S.h=[];save();return}
+  const b=e.target.closest('[data-do]');if(!b||b.disabled)return;const d=b.dataset.do,v=b.dataset.v;const top=act(d,v);render(top);
   if(d=='add')document.getElementById('n'+(S.names.length-1)).focus();else if(!top)$.querySelector(`[data-do="${d}"]${v!=null?`[data-v="${v}"]`:''}`)?.focus({preventScroll:true})});
-$.addEventListener('keydown',e=>{if(e.key!='Enter'||e.target.tagName!='INPUT')return;e.preventDefault();const a=[...$.querySelectorAll('input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()});
-$.addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null)S.names[+t.dataset.i]=t.value;else if(t.dataset.f)S.dr[t.dataset.f]=t.value;else return;save()});
+$.addEventListener('keydown',e=>{if(e.key!='Enter'||e.target.tagName!='INPUT')return;e.preventDefault();const a=[...$.querySelectorAll('input')],n=a[a.indexOf(e.target)+1];if(e.target.id=='code'){A.join();return render(1)}n&&n.id!='code'?n.focus():e.target.blur()});
+$.addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null)S.names[+t.dataset.i]=t.value;else if(t.dataset.f)S.dr[t.dataset.f]=t.value;else if(t.dataset.me){ME.n=t.value;st(MK,ME);return}else return;save()});
 // di ritorno da Spotify: schermata neutra e vibrazione, per capirlo senza guardare
-const back=()=>{if(document.visibilityState!='visible'||S.menu||!S.away||S.ph!='pass')return;S.away=0;S.ph='heard';render(1);try{navigator.vibrate?.([120,80,120])}catch(e){}};
-document.addEventListener('visibilitychange',()=>{back();awake()});
+const back=()=>{if(isG()||document.visibilityState!='visible'||S.menu||!S.away||S.ph!='pass')return;S.away=0;S.ph='heard';render(1);try{navigator.vibrate?.([120,80,120])}catch(e){}};
+document.addEventListener('visibilitychange',()=>{back();awake();if(document.visibilityState=='visible')socks.forEach(s=>s.wake())});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
 addEventListener('appinstalled',()=>{done1=true;if(S.ph=='home')render()});
 if(WEB&&document.querySelector('link[rel=manifest]')&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
-setInterval(()=>{if(!S.dl||!['place','ans','pickb'].includes(S.ph))return;const r=Math.ceil((S.dl-Date.now())/1000);if(r<=0)return expire();const n=document.getElementById('tm');if(n)n.textContent=r},250);
+setInterval(()=>{if(!S.dl||!['place','ans','pickb'].includes(S.ph))return;const r=Math.ceil((S.dl-Date.now())/1000);if(r<=0){if(isG()){S.dl=0;if(S.ph!='place'&&meI()>=0&&(S.ed||!got().includes(meI())))act('send');return render()}if(NET&&S.ph!='place'){if(r==0&&S.ed&&meI()>=0&&!got().includes(meI())){act('send');render()}if(r>-2)return}return NET?(S.ph=='place'?(snap(),S.dl=0,S.slot=null,S.ch=null,settle()):A.odone(),render(1)):expire()}const n=document.getElementById('tm');if(n)n.textContent=Math.max(0,r)},250);
+/* ==== Ognuno sul suo telefono ====
+   Il telefono di chi crea la partita comanda: tiene lo stato vero e avvia la musica.
+   Gli altri ricevono lo stato e mandano le loro mosse. I messaggi passano, cifrati con il codice
+   della partita, da server MQTT pubblici: piu' di uno insieme, cosi' se uno manca basta l'altro. */
+const BR=window.__BR||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+const NK='annata-net',MK='annata-me',ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},st=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch(e){}};
+const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AB[x%AB.length]).join('');
+const HUE=['#ffb52e','#ff9ccb','#6fd0f5','#9be3b0','#c9b3ff','#fff3c4'],MAXP=12;
+let ME=ld(MK)||{id:rid(12),n:'',c:rnd(HUE.length)},NET=null,JOIN=null,live=false,late=false,lost=false,prof=false,seenAt={},socks=[],key=null,topic='',lastPub='',lastRev=0,hostAt=0,recvT=0;
+{const o=ld(NK);if(WEB&&o&&o.code&&Date.now()-o.t<432e5)NET=o}
+const saveN=()=>{if(NET){NET.t=Date.now();st(NK,NET)}else st(NK,null)};
+const isH=()=>NET&&NET.role=='host',isG=()=>NET&&NET.role=='guest',meI=()=>S.P.findIndex(p=>p.pid==ME.id);
+const hashCode=()=>{const m=/^#([A-Z0-9]{6})$/i.exec(location.hash);return m?m[1].toUpperCase():null};
+const roomUrl=()=>location.origin+location.pathname+'#'+NET.code;
+const cleanN=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,18);
+
+/* -- cifratura -- */
+const te=new TextEncoder(),td=new TextDecoder(),sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)));
+async function setKey(code){key=await crypto.subtle.importKey('raw',await sha('annata-chiave-'+code),'AES-GCM',false,['encrypt','decrypt']);
+  topic='annata-gioco/'+[...await sha('annata-stanza-'+code)].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function enc2(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(o)))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r}
+const dec2=async u=>JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))));
+
+/* -- MQTT essenziale su WebSocket -- */
+const u16=s=>{const b=typeof s=='string'?te.encode(s):s;return [b.length>>8,b.length&255,...b]};
+const pkt=(h,body)=>{let n=body.length;const l=[];do{let b=n%128;n=n>>7;if(n)b|=128;l.push(b)}while(n);const r=new Uint8Array(1+l.length+body.length);r[0]=h;r.set(l,1);r.set(body,1+l.length);return r};
+class Sock{
+  constructor(url,subs,on,up){Object.assign(this,{url,subs,on,up,ok:false,dead:false,wait:1000});this.open()}
+  open(){if(this.dead)return;clearTimeout(this.tm);this.ok=false;let w;try{w=this.w=new WebSocket(this.url,'mqtt')}catch(e){return this.again()}
+    w.binaryType='arraybuffer';let buf=new Uint8Array(0);this.heard=Date.now();
+    w.onopen=()=>w.send(pkt(0x10,[...u16('MQTT'),4,2,0,60,...u16('an'+rid(16))]));
+    w.onmessage=e=>{this.heard=Date.now();const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
+      for(;;){if(buf.length<2)return;let i=1,m=1,l=0,x;do{if(i>=buf.length)return;x=buf[i++];l+=(x&127)*m;m*=128}while(x&128);if(buf.length<i+l)return;
+        const h=buf[0],d=buf.slice(i,i+l);buf=buf.slice(i+l);
+        if(h>>4==2&&d[1]==0){this.ok=true;this.wait=1000;w.send(pkt(0x82,[0,1,...this.subs.flatMap(t=>[...u16(t),0])]));this.up()}
+        else if(h>>4==3){const n=d[0]<<8|d[1];this.on(td.decode(d.slice(2,2+n)),d.slice(2+n+((h&6)?2:0)),!!(h&1))}}};
+    w.onclose=()=>{if(this.w==w){this.ok=false;this.again();nview()}}}
+  again(){if(this.dead)return;clearTimeout(this.tm);this.tm=setTimeout(()=>this.open(),this.wait);this.wait=Math.min(this.wait*1.7,15000)}
+  pub(t,p,keep){if(this.ok&&this.w.readyState==1)try{const h=u16(t),b=new Uint8Array(h.length+p.length);b.set(h);b.set(p,h.length);this.w.send(pkt(keep?0x31:0x30,b))}catch(e){}}
+  ping(){if(this.ok){if(Date.now()-this.heard>45000){try{this.w.close()}catch(e){}this.w=null;return this.again()}try{this.w.send(new Uint8Array([0xC0,0]))}catch(e){}}}
+  wake(){if(!this.w||this.w.readyState>1){this.wait=1000;this.open()}else this.ping()}
+  end(){this.dead=true;clearTimeout(this.tm);try{this.w.close()}catch(e){}}}
+const up=()=>socks.some(s=>s.ok),send=(t,p,keep)=>socks.forEach(s=>s.pub(topic+t,p,keep));
+async function link(){socks.forEach(s=>s.end());socks=[];lastPub='';await setKey(NET.code);const c=NET.code;
+  setTimeout(()=>{late=true;nview()},12000);
+  socks=BR.map(b=>new Sock(b,[isH()?topic+'/g/+':topic+'/s'],(t,d,k)=>{if(!d.length)return;dec2(d).then(m=>{if(NET&&NET.code==c)isH()?fromGuest(m,k):fromHost(m)}).catch(()=>{})},()=>{isH()?pub(true):NET.join&&say();nview()}))}
+
+/* -- lato di chi crea la partita -- */
+const shown=()=>['reveal','rev3','revb','win'].includes(S.ph),got=()=>isG()?S.got||[]:Object.keys(S.ans||{}).map(Number);
+const actv=()=>S.P.map((p,i)=>i).filter(i=>!S.P[i].gone),allIn=()=>{const g=got();return actv().every(i=>g.includes(i))};
+function pub(force){if(!isH()||!key)return;const p={};
+  for(const k of ['ph','mode','blind','imp','goal','rounds','lines','gens','from','P','R','cur','n','slot','ch','res','bonus','ev','sg','k'])p[k]=S[k];
+  if(shown()){p.song=S.song;p.ans=S.ans}p.got=got();
+  const o={S:p,ack:NET.ack,out:Object.keys(NET.out),off:S.R.filter(x=>x.pid!=ME.id&&!isOn(x.pid)).map(x=>x.pid),host:ME.id};
+  const j=JSON.stringify(o);if(j==lastPub&&!force)return;lastPub=j;
+  o.rev=NET.rev=Math.max(Date.now(),(NET.rev||0)+1);o.rem=S.dl?S.dl-Date.now():0;saveN();const c=NET.code;enc2(o).then(u=>{if(NET&&NET.code==c)send('/s',u,true)})}
+const isOn=p=>Date.now()-(seenAt[p]||0)<40000;
+const uniq=(n,pid)=>{let x=n,i=2;while(S.R.some(r=>r.pid!=pid&&r.n.toLowerCase()==x.toLowerCase()))x=n.slice(0,15)+' '+i++;return x};
+const player=r=>({n:r.n,c:r.c,pid:r.pid,t:[],k:2,s:0,b:[],m:[]});
+// chi entra a partita iniziata parte da zero, con la sua carta o cartella
+function seat(r){if(['home','lobby'].includes(S.ph)||(r.pid==ME.id&&!S.blind))return;const p=S.P.find(p=>p.pid==r.pid);
+  if(p){p.gone=false;p.n=r.n;p.c=r.c;return}const q=player(r);if(S.mode=='cl')q.t=[draw()];if(S.mode=='bingo')q.b=newCard();S.P.push(q)}
+function put(pid,n,c){n=uniq(cleanN(n)||'Giocatore',pid);c=(c|0)%HUE.length;let r=S.R.find(x=>x.pid==pid);if(!r){if(S.R.length>=MAXP)return false;r={pid};S.R.push(r)}r.n=n;r.c=c;seat(r);return true}
+function drop(pid){S.R=S.R.filter(r=>r.pid!=pid);NET.out[pid]=Date.now();const p=S.P.find(p=>p.pid==pid);if(p)p.gone=true}
+function fromGuest(m,old){if(!m||typeof m.pid!='string'||m.pid==ME.id||!/^[A-Z0-9]{12}$/.test(m.pid))return;const a=S.ph,n=S.n;
+  if(NET.out[m.pid]){if(!(m.j>NET.out[m.pid]))return;delete NET.out[m.pid]}
+  if(!old)seenAt[m.pid]=Date.now();
+  const r=S.R.find(x=>x.pid==m.pid),sig=cleanN(m.n)+'|'+m.c;
+  if(!r||NET.sig[m.pid]!=sig){if(!put(m.pid,m.n,m.c))return;NET.sig[m.pid]=sig}
+  for(const q of Array.isArray(m.q)?m.q:[]){if(!(q.i>(NET.ack[m.pid]||0)))continue;NET.ack[m.pid]=q.i;
+    if(q.d=='leave'){drop(m.pid);break}
+    if(q.n!==S.n||q.ph!==S.ph)continue;const i=S.P.findIndex(p=>p.pid==m.pid);
+    if(can(q.d,q.v,i,false)){try{A[q.d](q.v,i)}catch(e){}}}
+  saveN();if(!S.menu&&(a!=S.ph||n!=S.n))render(1);else nview()}
+
+/* -- lato di chi entra -- */
+let queue=[];
+function fromHost(m){if(!m||!(m.rev>lastRev))return;
+  if(m.end){lastRev=m.rev;return leave('La partita è stata chiusa.')}
+  lastRev=m.rev;hostAt=Date.now();queue=queue.filter(q=>q.i>(m.ack[ME.id]||0));
+  if(m.out.includes(ME.id)&&!(NET.j>recvT&&Date.now()-NET.j<15000))return leave('Non fai più parte di questa partita.');
+  const o=m.S,first=!live,ph=S.ph,n=S.n,k=S.k;live=true;late=false;
+  S={...fresh(),dr:S.dr,ed:S.ed,cust:S.cust,menu:S.menu,...o,song:o.song||null,ans:o.ans||{},off:m.off,host:m.host,dl:m.rem?Date.now()+m.rem:0};
+  if(first&&NET.dr&&NET.dr.k==o.k){S.dr=NET.dr.dr;S.ed=false}
+  else if(o.k!=k||first){S.ed=true;S.dr=o.mode=='tris'?{t:'',a:'',y:''}:null}
+  if(!S.menu&&(first||ph!=S.ph||n!=S.n))render(1);else nview()}
+let sayT=0;
+function say(){if(!isG()||!key)return;clearTimeout(sayT);const c=NET.code;enc2({pid:ME.id,n:ME.n,c:ME.c,j:NET.j,q:queue}).then(u=>{if(NET&&NET.code==c)send('/g/'+ME.id,u,true)});if(queue.length)sayT=setTimeout(say,2500)}
+let qi=0;const push=(d,v)=>{qi=Math.max(qi+1,Date.now());queue.push({i:qi,d,v,n:S.n,ph:S.ph});say()};
+function leave(msg){socks.forEach(s=>s.end());socks=[];NET=null;live=false;queue=[];S=load();S.msg=msg;S.tour=9;if(!V[S.ph]||S.ph=='lobby')S.ph='home';saveN();try{history.replaceState(null,'',location.pathname)}catch(e){}render(1)}
+
+/* -- chi puo' fare cosa -- */
+const LOCAL=new Set(['menu','resume','cust','cell','edit','pc','prof','pok','tour','skiptour','tnext','tback','share','install','exit','help']);
+const SETT=['mode','goal','rounds','lines','gen','from','imp'];
+function can(d,v,i,h){if(h&&LOCAL.has(d))return true;const mine=i>=0&&(i==S.cur||(h&&S.help));
+  switch(S.ph){
+  case 'lobby':return SETT.includes(d)||(h&&['blind','start','kick','close'].includes(d));
+  case 'place':return ['slot','ok','skip','buy'].includes(d)&&(i==S.cur||(h&&S.help));
+  case 'contest':return d=='who'?+v==i&&able().includes(i)&&!S.ch:d=='slot'||d=='noch'?!!S.ch&&(S.ch.p==i||h):d=='reveal'?h||(S.ch?S.ch.p==i&&S.ch.slot!=null:i==S.cur):h&&d=='undo';
+  case 'ans':case 'pickb':return d=='oans'?i>=0:d=='odone'?h||(i>=0&&allIn()):h&&['send','none','undo'].includes(d);
+  case 'reveal':case 'rev3':case 'revb':return ['bonus','fix','sing'].includes(d)||(h&&['next','wrong','undo'].includes(d));
+  case 'win':return h}
+  return h}
+const canMe=(d,v)=>{if(LOCAL.has(d))return true;if(S.menu)return isH();if(d=='send'||d=='none')return true;return can(d,v,meI(),isH())};
+const OPT=new Set([...SETT,'slot','who','noch','fix','bonus','sing','oans']);
+function act(d,v){
+  if(!NET)return A[d](v);
+  if(d=='send'||d=='none'){const i=meI();v=S.mode=='tris'?{...S.dr}:{c:d=='none'?null:S.dr};d='oans';S.ed=false;if(isG()){NET.dr={k:S.k,dr:S.dr};saveN()}}
+  if(isH()||LOCAL.has(d))return A[d](v,meI());
+  if(OPT.has(d))A[d](v,meI());push(d,v);return d=='oans'}
+Object.assign(A,{
+net(v){S.online=!!v},
+pc(v){ME.c=+v;st(MK,ME);if(NET&&!prof){}},
+prof(){prof=!prof;if(prof)S.menu=false;return 1},
+pok(){if(!cleanN(ME.n))return;ME.n=cleanN(ME.n);st(MK,ME);prof=false;if(isH())put(ME.id,ME.n,ME.c);else say();return 1},
+create(){if(!cleanN(ME.n)){S.msg='Scrivi il tuo nome.';return}ME.n=cleanN(ME.n);st(MK,ME);S.msg='';NET={role:'host',code:rid(6),ack:{},out:{},sig:{},rev:0};S.R=[];S.P=[];S.h=[];S.song=null;S.dl=0;S.menu=false;S.ph='lobby';put(ME.id,ME.n,ME.c);saveN();link();return 1},
+join(){const c=cleanN((document.getElementById('code')||{}).value).toUpperCase().replace(/\s/g,'');if(!/^[A-Z0-9]{6}$/.test(c)){S.msg='Il codice ha 6 caratteri.';return}S.msg='';JOIN=c;return 1},
+nojoin(){JOIN=null;S.msg='';try{history.replaceState(null,'',location.pathname)}catch(e){}return 1},
+enter(){if(!cleanN(ME.n)){S.msg='Scrivi il tuo nome.';return}ME.n=cleanN(ME.n);st(MK,ME);const c=JOIN;JOIN=null;live=false;late=false;lastRev=0;queue=[];NET={role:'guest',code:c,join:true,j:Date.now()};S=fresh();saveN();link();return 1},
+exit(){if(isH()){NET.rev=Date.now()+1;enc2({end:true,rev:NET.rev}).then(u=>{send('/s',u,true);const o=socks;socks=[];setTimeout(()=>{o.forEach(s=>s.end())},1500)});NET=null;saveN();S.menu=false;S.ph='home';S.P=[];S.R=[];S.song=null;S.h=[];S.dl=0;try{history.replaceState(null,'',location.pathname)}catch(e){}return 1}
+  push('leave');const o=socks;socks=[];setTimeout(()=>o.forEach(s=>s.end()),2500);
+  // l'ultimo messaggio parte prima di chiudere
+  enc2({pid:ME.id,n:ME.n,c:ME.c,j:NET.j,q:queue}).then(u=>o.forEach(k=>k.pub(topic+'/g/'+ME.id,u,true)));leave('');return 1},
+close(){return A.exit()},kick(v){drop(v)},help(){S.help=true},edit(){S.ed=true;return 1},
+oans(v,i){if(!v||typeof v!='object')return;const s=x=>String(x==null?'':x).slice(0,80);
+  if(isH())S.ans={...S.ans,[i]:S.mode=='tris'?{t:s(v.t),a:s(v.a),y:s(v.y).replace(/\D/g,'').slice(0,4)}:{c:Number.isInteger(v.c)&&v.c>=0&&v.c<9&&!S.P[i].m.includes(v.c)?v.c:null}};
+  else S.got=[...new Set([...(S.got||[]),i])];return 1},
+odone(){snap();S.dl=0;for(const i of plays())if(!S.ans[i])S.ans[i]=S.mode=='tris'?{t:'',a:'',y:''}:{c:null};done();return 1}});
+
+/* -- schermate -- */
+const av=(r,x)=>`<i class="av${x||''}" style="background:${HUE[(r.c|0)%HUE.length]}">${esc((r.n||'?')[0].toUpperCase())}</i>`;
+const profBox=()=>`<label>Il tuo nome<input id="pn" data-me="1" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Come ti chiami?" value="${esc(ME.n)}"></label><div class="row pcs" role="group" aria-label="Il tuo colore">${HUE.map((h,i)=>`<button data-do="pc" data-v="${i}" aria-pressed="${ME.c==i}" aria-label="Colore ${i+1}" style="background:${h}">${ME.c==i?'✓':''}</button>`).join('')}</div>`;
+const msg=()=>S.msg?`<p class="ev" role="alert">${esc(S.msg)}</p>`:'';
+const hostN=()=>esc((S.R.find(r=>r.pid==(isH()?ME.id:S.host))||{n:'chi ha creato la partita'}).n);
+const lv=(i,h)=>`<div data-live id="lv${i}">${h}</div>`;
+const who=()=>{const g=got(),a=actv(),y=a.filter(i=>g.includes(i)),n=a.filter(i=>!g.includes(i));return `<div class="sec"><h2>${y.length} su ${a.length} hanno risposto</h2><div class="ppl">${a.map(i=>`<span class="${g.includes(i)?'':'dim'}">${av(S.P[i])}${esc(S.P[i].n)}${g.includes(i)?' ✓':''}</span>`).join('')}</div></div>`};
+const qr=()=>window.qrcode?(()=>{const q=qrcode(0,'M');q.addData(roomUrl());q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return `<svg class="qr" viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="Codice QR per entrare"><rect x="-3" y="-3" width="${n+6}" height="${n+6}" rx="2" fill="#fff"/><path d="${d}" fill="#210a0d"/></svg>`})():(needQR(),'');
+let qrl=false;const needQR=()=>{if(qrl)return;qrl=true;const s=document.createElement('script');s.src='qr.js';s.onload=()=>nview();document.head.append(s)};
+const netSt=()=>up()?'':'<p class="ev">Mi collego… Controlla la connessione a internet.</p>';
+const last=o=>o.replace(/^.*?<\/div>/s,'');
+const cover=(h,p,s)=>`<div class="hand"><h1>${h}</h1><p>${p}</p></div>`+(s||'');
+const waitMusic=()=>bar()+evBox()+(S.mode=='cl'?`<h2>Tocca a ${esc(me().n)}</h2>`:'')+vinyl(1,'Ascolta')+`<h1>Orecchie pronte</h1><p>${hostN()} fa partire la canzone. ${S.mode=='cl'?'':'Poi potrai scrivere la risposta.'}</p>`+board();
+const hostGone=()=>lv('h',isG()&&Date.now()-hostAt>45000?`<p class="ev">Il telefono di ${hostN()} non risponde. Appena torna nel gioco si riprende da qui.</p>`:'');
+const O={
+lobby(){const h=isH(),n=pool().length,k=S.R.length,min=S.blind?2:2;
+  if(prof)return `<h1>Il tuo profilo</h1>${profBox()}`+ft('<button class="go" data-do="pok">Salva</button>');
+  return lv('n',netSt())+`<div class="bar"><h1>${h?'Invita gli altri':'Ci sei!'}</h1><button data-do="exit">${h?'Chiudi':'Esci'}</button></div>
+<div class="sec inv">${h?qr():''}<p>Codice della partita</p><span class="y">${NET.code}</span><button class="spot" data-do="share">${S.shared?'Link copiato':'Manda il link'}</button></div>
+<h2>Giocatori: ${k}</h2><div class="sec ppl2">${S.R.map(r=>`<div class="row"><span>${av(r)}${esc(r.n)}${r.pid==(h?ME.id:S.host)?`<small>${S.blind?'mette la musica':'solo DJ'}</small>`:(h?!isOn(r.pid):(S.off||[]).includes(r.pid))?'<small>non collegato</small>':''}</span>${r.pid==ME.id?'<button data-do="prof">Modifica</button>':h?`<button data-do="kick" data-v="${r.pid}" aria-label="Togli ${esc(r.n)}">Togli</button>`:''}</div>`).join('')}${S.R.some(r=>r.pid==ME.id)?'':'<p>Ti aggiungo appena il telefono di chi ha creato la partita risponde…</p>'}</div>
+${sett()}<p>Le impostazioni le può cambiare chiunque.</p>`+hostGone()+
+  ft(h?`${n<30?`<p>${n} canzoni: ne servono almeno 30. Aggiungi generi o anni.</p>`:k<min?'<p>Serve almeno un altro giocatore.</p>':''}<button class="go" data-do="start" ${n<30||k<min?'disabled':''}>Inizia a giocare</button>`:`<p class="wt">Aspettiamo che ${hostN()} dia il via.</p>`)},
+join(){return `<div class="hd"><h1>Annata</h1>${vinyl(0,'Lato A')}</div><h2>Entra nella partita ${esc(JOIN)}</h2>${msg()}${profBox()}<p>Scrivi il tuo nome e scegli un colore. Le canzoni partono dal telefono di chi ti ha invitato: tu rispondi da qui.</p><button data-do="nojoin">Non ora</button>`+ft('<button class="go" data-do="enter">Entra</button>')},
+wait(){return cover(late?'Non trovo la partita':'Mi collego…',late?`Codice ${NET.code}. Controlla la connessione e che chi l'ha creata abbia il gioco aperto. Continuo a cercare.`:`Partita ${NET.code}`)+ft('<button data-do="exit">Esci</button>')},
+pass(){return isH()?S.blind?V.pass():V.dj():waitMusic()},heard(){return isH()?V.heard():waitMusic()},dj(){return isH()?V.dj():waitMusic()},
+place(){const i=meI();if(i==S.cur||(isH()&&S.help))return V.place();
+  return bar(1)+evBox()+(S.dl?timer():'')+`<h1>Tocca a ${esc(me().n)}</h1><p>Sta scegliendo dove mettere la canzone nella sua linea del tempo.</p>${tl(me().t,'ro')}${isH()?`<button data-do="help">Scegli al posto di ${esc(me().n)}</button>`:''}${board()}`+hostGone()+ft('')},
+contest(){return V.contest()},
+ans(){const i=meI(),d=S.dr||{t:'',a:'',y:''},s=i<0||(got().includes(i)&&!S.ed),top=bar(1)+evBox()+timer();
+  const go=allIn()?'<button class="go" data-do="odone">Scopri la canzone</button>':isH()?'<button data-do="odone">Scopri senza aspettare gli altri</button>':'<p class="wt">Aspettiamo gli altri…</p>';
+  if(s)return top+`<h1>${i<0?'Gli altri rispondono':'Risposta inviata'}</h1>${i<0?'':S.mode=='tris'?`<div class="sec mya"><p>Titolo: <b>${esc(d.t||'vuoto')}</b></p><p>Artista: <b>${esc(d.a||'vuoto')}</b></p><p>Anno: <b>${esc(d.y||'vuoto')}</b></p></div>`:`<div class="sec mya"><p>${d&&S.dr!=null?'La tua casella: <b>'+cname(S.P[i].b[S.dr])+'</b>':'Hai passato.'}</p></div>`}${i<0?'':'<button data-do="edit">Modifica la risposta</button>'}${lv('w',who())}${hostGone()}`+ft(lv('g',go));
+  if(S.mode=='tris')return top+`<h1>Che canzone è?</h1><p>Se non sai qualcosa, lascialo vuoto.</p>
+<label>Titolo<input id="at" enterkeyhint="next" data-f="t" maxlength="80" autocomplete="off" autocapitalize="sentences" spellcheck="false" value="${esc(d.t)}"></label><label>Artista<input id="aa" enterkeyhint="next" data-f="a" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(d.a)}"></label><label>Anno<input id="ay" enterkeyhint="done" data-f="y" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(d.y)}"></label>${lv('w',who())}`+ft('<button class="go" data-do="send">Invia la risposta</button>');
+  return top+`<h1>Scegli la casella</h1><p>Quale casella è giusta per questa canzone?</p>${grid(S.P[i],{go:1,sel:S.dr})}<button data-do="none">Nessuna, passo</button>${lv('w',who())}`+ft(`<button class="go" data-do="send" ${S.dr==null?'disabled':''}>${S.dr==null?'Scegli una casella':'Invia la risposta'}</button>`)},
+pickb(){return O.ans()},
+menu(){const h=isH();return `<h1>Menu</h1><div class="sec inv"><p>Codice della partita</p><span class="y">${NET.code}</span><button class="spot" data-do="share">${S.shared?'Link copiato':'Invita qualcuno'}</button></div>
+${h?'<button data-do="again">Ricomincia da capo</button><button data-do="finish">Termina ora e vedi la classifica</button><button data-do="quit">Torna alla sala d\'attesa</button><button data-do="exit">Chiudi la partita per tutti</button><p>Se ricominci o torni in sala, i punteggi si perdono. I giocatori restano collegati.</p>':'<button data-do="exit">Esci dalla partita</button>'}<h2>${MODE[S.mode][0]}</h2><div class="sec">${table()}</div>`+ft('<button class="go" data-do="resume">Continua la partita</button>')}
+};
+// titolo vuoto in fondo: si spiega chi deve fare la prossima mossa
+const waitT=()=>S.ph=='place'?`Aspettiamo ${esc(me().n)}.`:S.ph=='contest'?S.ch?`${esc(S.P[S.ch.p].n)} sta contestando.`:`${esc(me().n)} o ${hostN()} scoprono l'anno.`:S.ph=='win'?`${hostN()} può far partire la rivincita.`:['reveal','rev3','revb'].includes(S.ph)?`${hostN()} fa partire la prossima canzone.`:'';
+function prune(root){if(!NET||JOIN)return;root.querySelectorAll('[data-do]').forEach(b=>{const d=b.dataset.do;if(canMe(d,b.dataset.v))return;if(d=='slot'&&b.classList.contains('on')||d=='fix'){b.disabled=true;b.style.opacity=1}else b.remove()});
+  const f=root.querySelector('.ft');if(f&&!f.textContent.trim()){const t=waitT();t?f.innerHTML=`<p class="wt">${t}</p>`:f.remove()}}
+const view=()=>JOIN&&!NET?O.join():NET?isG()&&!live?O.wait():S.menu?O.menu():(O[S.ph]||V[S.ph])():V[S.menu?'menu':S.wait?'hand':S.ph=='home'&&S.tour<TOUR.length?'tour':S.ph]();
+const paint=()=>{const t=document.createElement('template');t.innerHTML=view();prune(t.content);return t};
+let drawn='',scr='';
+const skey=()=>[JOIN,NET&&NET.role,live,S.menu,S.ph,S.n,S.k,S.ed,prof,meI()].join();
+// aggiornamento arrivato dagli altri: non deve disturbare chi sta scrivendo
+function nview(){if(!NET)return;if(isH()){save();pub()}const t=paint();if(t.innerHTML==drawn)return;const a=document.activeElement;
+  if(scr==skey()&&a&&a.tagName=='INPUT'&&$.contains(a)){t.content.querySelectorAll('[data-live]').forEach(n=>{const o=document.getElementById(n.id);if(o&&o.innerHTML!=n.innerHTML)o.innerHTML=n.innerHTML});drawn=t.innerHTML;return}
+  const op=[...$.querySelectorAll('details[open]>summary')].map(s=>s.textContent);drawn=t.innerHTML;scr=skey();$.replaceChildren(t.content);
+  $.querySelectorAll('details>summary').forEach(s=>{if(op.includes(s.textContent))s.parentNode.open=true})}
+setInterval(()=>{if(!NET)return;socks.forEach(s=>s.ping())},20000);
+setInterval(()=>{if(!NET||document.visibilityState!='visible')return;isH()?pub(true):live&&say();nview()},12000);
+addEventListener('online',()=>socks.forEach(s=>s.wake()));
+addEventListener('hashchange',()=>{const c=hashCode();if(c&&!(NET&&NET.code==c)&&!isH()){if(NET)leave('');JOIN=c;render(1)}});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-const boot=d=>{if(d&&d.ph)S={...S,...mig(d)};if(!V[S.ph])S=fresh();if(S.away&&S.ph=='pass'){S.away=0;S.ph='heard'}render()};
+const boot=d=>{if(d&&d.ph)S={...S,...mig(d)};if(isH()&&S.ph=='home')S.ph='lobby';if(!NET&&S.ph=='lobby')S.ph='home';if(!V[S.ph]&&!O[S.ph])S=fresh();const hc=WEB&&hashCode();if(hc&&!(NET&&NET.code==hc)&&!isH()){NET=null;JOIN=hc}if(isG())S=fresh();if(NET)link();if(S.away&&S.ph=='pass'){S.away=0;S.ph='heard'}render()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
